@@ -1,44 +1,43 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kho Đề Thi - Trường THPT Ea H'leo</title>
+  <title>Portfolio Công Cụ Số • Kho Đề Thi THPT Ea H'leo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <!-- Marked.js để hiển thị báo cáo Markdown từ Gemini AI -->
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
-  <!-- Thanh điều hướng trên cùng -->
+  <!-- Hiệu ứng nền Portfolio -->
+  <div class="bg-ambient" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <!-- Thanh điều hướng Portfolio trên cùng -->
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
         <div class="brand-badge">EH</div>
         <div>
-          <div class="brand-school">TRƯỜNG THPT EA H'LEO</div>
-          <div class="brand-sub">Hệ thống Lưu trữ &amp; Đánh giá Đề thi</div>
+          <div class="brand-school">THPT EA H'LEO <span class="tag-pill">EdTech Hub</span></div>
+          <div class="brand-sub">Trang tổng hợp công cụ &amp; Kho đề thi số</div>
         </div>
       </div>
 
-      <nav class="nav-tabs" id="navTabs">
-        <button class="nav-btn active" data-tab="archive">📚 Kho Đề Thi</button>
-        <button class="nav-btn auth-only hidden" data-tab="upload">📤 Nộp Đề Thi</button>
-        <button class="nav-btn bgh-only hidden" data-tab="stats">📊 Thống Kê BGH</button>
-        <button class="nav-btn bgh-only hidden" data-tab="ai-review">🤖 AI Đánh Giá Đề</button>
-        <button class="nav-btn bgh-only hidden" data-tab="users">👥 Quản Lý GV</button>
-      </nav>
-
       <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="btnThemeToggle" title="Chuyển giao diện Sáng / Tối">☀️ Sáng</button>
         <button class="btn btn-ghost btn-sm" id="btnApiConfig" title="Cài đặt kết nối Google Apps Script">⚙️ Kết nối</button>
         <div id="userMenu" class="user-menu hidden">
           <span class="user-pill" id="userBadge"></span>
           <button class="btn btn-ghost btn-sm" id="btnChangePass">Đổi MK</button>
           <button class="btn btn-outline btn-sm" id="btnLogout">Đăng xuất</button>
         </div>
-        <button class="btn btn-primary btn-sm" id="btnOpenLogin">Đăng nhập</button>
+        <button class="btn btn-primary btn-sm" id="btnOpenLogin">🔐 Đăng nhập</button>
       </div>
     </div>
   </header>
@@ -51,14 +50,107 @@
     </div>
   </div>
 
-  <!-- Nội dung chính -->
+  <!-- PHẦN HERO PORTFOLIO & BENTO TOOL HUB -->
+  <section class="portfolio-hero">
+    <div class="container">
+      <div class="hero-grid">
+        <!-- Thẻ giới thiệu cá nhân / dự án -->
+        <div class="hero-profile glass-card">
+          <div class="status-badge">
+            <span class="pulse-dot"></span>
+            <span>Hệ thống trực tuyến • Google Sheets &amp; Drive</span>
+          </div>
+          <h1 class="hero-title">
+            Không Gian Công Cụ <span class="gradient-text">Khảo Thí &amp; Đề Thi</span>
+          </h1>
+          <p class="hero-desc">
+            Nền tảng tập trung phục vụ Ban Giám Hiệu và Giáo viên Trường THPT Ea H'leo: lưu trữ đề thi chuẩn hóa PDF, theo dõi tiến độ tổ chuyên môn và thẩm định ma trận bằng Gemini AI.
+          </p>
+          <div class="hero-stats-row">
+            <div class="mini-stat">
+              <span class="mini-stat-num" id="heroExamCount">0</span>
+              <span class="mini-stat-label">Đề thi PDF</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-num">13</span>
+              <span class="mini-stat-label">Môn học</span>
+            </div>
+            <div class="mini-stat">
+              <span class="mini-stat-num">AI</span>
+              <span class="mini-stat-label">Gemini Review</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bento Grid các công cụ (Điều hướng chính) -->
+        <div class="bento-tools" id="navTabs">
+          <button class="tool-tile nav-btn active" data-tab="archive">
+            <div class="tool-tile-top">
+              <span class="tool-icon icon-blue">📚</span>
+              <span class="tool-arrow">↗</span>
+            </div>
+            <div class="tool-title">Kho Đề Thi PDF</div>
+            <div class="tool-desc">Duyệt theo Khối – Kỳ thi – Môn &amp; tải PDF tham khảo</div>
+          </button>
+
+          <button class="tool-tile nav-btn auth-only hidden" data-tab="upload">
+            <div class="tool-tile-top">
+              <span class="tool-icon icon-emerald">📤</span>
+              <span class="tool-arrow">↗</span>
+            </div>
+            <div class="tool-title">Nộp Đề Thi</div>
+            <div class="tool-desc">Tải Word/PDF, tự động đổi tên &amp; xuất PDF lên Drive</div>
+          </button>
+
+          <button class="tool-tile nav-btn bgh-only hidden" data-tab="stats">
+            <div class="tool-tile-top">
+              <span class="tool-icon icon-amber">📊</span>
+              <span class="tool-arrow">↗</span>
+            </div>
+            <div class="tool-title">Thống Kê BGH</div>
+            <div class="tool-desc">Theo dõi tổ/môn nộp đủ, thiếu &amp; GV chưa nộp</div>
+          </button>
+
+          <button class="tool-tile nav-btn bgh-only hidden" data-tab="ai-review">
+            <div class="tool-tile-top">
+              <span class="tool-icon icon-purple">🤖</span>
+              <span class="tool-arrow">↗</span>
+            </div>
+            <div class="tool-title">AI Đánh Giá Đề</div>
+            <div class="tool-desc">Soi ma trận, độ khó &amp; kiểm tra lỗi đáp án với Gemini</div>
+          </button>
+
+          <button class="tool-tile nav-btn bgh-only hidden" data-tab="users">
+            <div class="tool-tile-top">
+              <span class="tool-icon icon-pink">👥</span>
+              <span class="tool-arrow">↗</span>
+            </div>
+            <div class="tool-title">Quản Lý Giáo Viên</div>
+            <div class="tool-desc">Cấp tài khoản CCCD &amp; nhập danh sách hàng loạt</div>
+          </button>
+
+          <!-- Thẻ gợi ý đăng nhập khi là khách -->
+          <div class="tool-tile tool-tile-cta guest-only" id="guestLoginTile" onclick="openModal('loginModal')">
+            <div class="tool-tile-top">
+              <span class="tool-icon icon-slate">🔑</span>
+              <span class="tool-arrow">→</span>
+            </div>
+            <div class="tool-title">Đăng nhập Giáo viên / BGH</div>
+            <div class="tool-desc">Dùng số CCCD (MK mặc định <code>20262027</code>) để nộp đề &amp; dùng AI</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Nội dung từng công cụ -->
   <main class="container main-content">
 
-    <!-- TAB 1: KHO ĐỀ THI (Sắp xếp Khối lớp -> Kỳ thi -> Môn thi -> Danh sách theo GV) -->
+    <!-- TAB 1: KHO ĐỀ THI -->
     <section id="tab-archive" class="tab-panel active">
       <div class="panel-header">
         <div>
-          <h1>Kho Đề Thi Tham Khảo (PDF)</h1>
+          <h2>📚 Kho Đề Thi Tham Khảo (PDF)</h2>
           <p class="muted">Phân loại theo Khối lớp – Kỳ thi – Môn thi. Tất cả đề thi đã được chuyển sang định dạng PDF để giáo viên và học sinh tải về tham khảo.</p>
         </div>
         <div class="header-actions">
@@ -92,7 +184,7 @@
         </div>
       </div>
 
-      <!-- Điều hướng dạng thư mục: Khối -> Kỳ -> Môn -> Danh sách đề theo GV -->
+      <!-- Điều hướng dạng thư mục -->
       <div id="archiveBreadcrumb" class="breadcrumb"></div>
       <div id="archiveContent" class="archive-grid">
         <div class="empty-state">Đang tải danh sách đề thi...</div>
@@ -103,7 +195,7 @@
     <section id="tab-upload" class="tab-panel">
       <div class="panel-header">
         <div>
-          <h1>Nộp Đề Thi Lên Hệ Thống</h1>
+          <h2>📤 Nộp Đề Thi Lên Hệ Thống</h2>
           <p class="muted">Hỗ trợ file Word (.doc, .docx) và PDF (.pdf). Hệ thống tự động đổi tên chuẩn, phân loại vào thư mục Google Drive và chuyển toàn bộ sang PDF.</p>
         </div>
       </div>
@@ -155,7 +247,7 @@
     <section id="tab-stats" class="tab-panel">
       <div class="panel-header">
         <div>
-          <h1>Thống Kê Nộp Đề Thi Theo Tổ / Môn</h1>
+          <h2>📊 Thống Kê Nộp Đề Thi Theo Tổ / Môn</h2>
           <p class="muted">Theo dõi tiến độ nộp đề của các tổ chuyên môn và từng môn học để kịp thời nhắc nhở.</p>
         </div>
         <div class="header-actions">
@@ -215,7 +307,7 @@
     <section id="tab-ai-review" class="tab-panel">
       <div class="panel-header">
         <div>
-          <h1>AI Đánh Giá Đề Thi Theo Ma Trận (Gemini)</h1>
+          <h2>🤖 AI Đánh Giá Đề Thi Theo Ma Trận (Gemini)</h2>
           <p class="muted">Đối chiếu đề thi PDF với Ma trận đề thi tải lên để đánh giá độ bám sát, mức độ khó/dễ và kiểm tra tính chính xác của đáp án.</p>
         </div>
       </div>
@@ -277,7 +369,7 @@
     <section id="tab-users" class="tab-panel">
       <div class="panel-header">
         <div>
-          <h1>Quản Lý Tài Khoản Giáo Viên</h1>
+          <h2>👥 Quản Lý Tài Khoản Giáo Viên</h2>
           <p class="muted">Tên đăng nhập là số CCCD, mật khẩu mặc định là <code>20262027</code>. Giáo viên tự đổi mật khẩu sau khi đăng nhập.</p>
         </div>
         <div class="header-actions">
@@ -350,12 +442,19 @@
 
   </main>
 
+  <footer class="portfolio-footer">
+    <div class="container footer-inner">
+      <span>© 2026 THPT Ea H'leo • Bộ công cụ Số hóa Khảo thí &amp; AI</span>
+      <span class="muted">Lưu trữ an toàn trên Google Drive &amp; Google Sheets</span>
+    </div>
+  </footer>
+
   <!-- MODAL ĐĂNG NHẬP -->
   <div id="loginModal" class="modal hidden">
     <div class="modal-backdrop" onclick="closeModal('loginModal')"></div>
     <div class="modal-box">
       <div class="modal-header">
-        <h3>Đăng nhập hệ thống</h3>
+        <h3>🔐 Đăng nhập hệ thống</h3>
         <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
       </div>
       <form id="loginForm">

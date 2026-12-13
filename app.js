@@ -5,7 +5,8 @@
 const STORAGE_KEYS = {
   API_URL: "eahleo_apps_script_url",
   USER: "eahleo_current_user",
-  GEMINI_KEY: "eahleo_gemini_api_key"
+  GEMINI_KEY: "eahleo_gemini_api_key",
+  THEME: "eahleo_theme"
 };
 
 let state = {
@@ -20,12 +21,34 @@ let state = {
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
+  initTheme();
   initDropdowns();
   restoreSession();
   bindEvents();
   checkApiSetup();
   loadExams();
 });
+
+function initTheme() {
+  const saved = localStorage.getItem(STORAGE_KEYS.THEME) || "dark";
+  applyTheme(saved);
+  const btn = document.getElementById("btnThemeToggle");
+  if (btn) {
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+      localStorage.setItem(STORAGE_KEYS.THEME, next);
+    });
+  }
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  const btn = document.getElementById("btnThemeToggle");
+  if (btn) {
+    btn.textContent = theme === "dark" ? "☀️ Sáng" : "🌙 Tối";
+  }
+}
 
 function getApiUrl() {
   return localStorage.getItem(STORAGE_KEYS.API_URL) || window.APP_CONFIG.APPS_SCRIPT_URL || "";
@@ -198,6 +221,7 @@ function updateAuthUI() {
     badge.textContent = `${user.full_name} (${user.role})`;
 
     document.querySelectorAll(".auth-only").forEach(el => el.classList.remove("hidden"));
+    document.querySelectorAll(".guest-only").forEach(el => el.classList.add("hidden"));
     document.querySelectorAll(".bgh-only").forEach(el => {
       el.classList.toggle("hidden", user.role !== "BGH");
     });
@@ -212,6 +236,7 @@ function updateAuthUI() {
     userMenu.classList.add("hidden");
     btnLogin.classList.remove("hidden");
     document.querySelectorAll(".auth-only, .bgh-only").forEach(el => el.classList.add("hidden"));
+    document.querySelectorAll(".guest-only").forEach(el => el.classList.remove("hidden"));
     switchTab("archive");
   }
 }
@@ -307,6 +332,8 @@ async function loadExams() {
   try {
     const res = await callApi("getExams");
     state.exams = res.exams || [];
+    const heroCount = document.getElementById("heroExamCount");
+    if (heroCount) heroCount.textContent = state.exams.length;
     renderArchive();
     populateAiExamSelect();
   } catch (err) {
