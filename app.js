@@ -115,11 +115,6 @@ function fillSelect(id, items, defaultLabel = null) {
 }
 
 function bindEvents() {
-  // Chuyển Tab
-  document.querySelectorAll(".nav-btn").forEach(btn => {
-    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-  });
-
   // Modals
   document.getElementById("btnOpenLogin").addEventListener("click", () => openModal("loginModal"));
   document.getElementById("btnChangePass").addEventListener("click", () => openModal("changePassModal"));
@@ -161,6 +156,23 @@ function bindEvents() {
   });
   document.getElementById("btnRunAiReview").addEventListener("click", runAiEvaluation);
   document.getElementById("btnSaveAiReviewToSheet").addEventListener("click", saveAiReviewToSheet);
+}
+
+function openTool(tabName, requireAuth = false, requireBgh = false) {
+  if (requireAuth && !state.user) {
+    showToast("Vui lòng đăng nhập bằng số CCCD để sử dụng tính năng này.", "error");
+    openModal("loginModal");
+    return;
+  }
+  if (requireBgh && (!state.user || state.user.role !== "BGH")) {
+    showToast("Tính năng này chỉ dành cho tài khoản Ban Giám Hiệu.", "error");
+    return;
+  }
+  switchTab(tabName);
+  const ws = document.getElementById("workspaceSection");
+  if (ws) {
+    ws.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 function switchTab(tabName) {
