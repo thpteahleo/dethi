@@ -12,6 +12,8 @@ const STORAGE_KEYS = {
 let state = {
   user: null,
   exams: [],
+  teacherLinks: [],
+  archiveMode: "byGrade", // "byGrade" | "byType" | "bySubject"
   navPath: { grade: null, examType: null, subject: null },
   lastAiReview: null // { examId, text }
 };
@@ -27,6 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
   bindEvents();
   checkApiSetup();
   loadExams();
+  loadTeacherLinks();
 });
 
 function initPortalHeader() {
@@ -123,6 +126,10 @@ function bindEvents() {
 
   // Forms
   document.getElementById("loginForm").addEventListener("submit", handleLoginSubmit);
+  const sideLoginForm = document.getElementById("sidebarLoginForm");
+  if (sideLoginForm) sideLoginForm.addEventListener("submit", handleSidebarLoginSubmit);
+  const linkForm = document.getElementById("teacherLinkForm");
+  if (linkForm) linkForm.addEventListener("submit", handleSaveTeacherLink);
   document.getElementById("changePassForm").addEventListener("submit", handleChangePassSubmit);
   document.getElementById("apiConfigForm").addEventListener("submit", handleApiConfigSubmit);
   document.getElementById("uploadExamForm").addEventListener("submit", handleUploadExamSubmit);
@@ -180,8 +187,21 @@ function switchTab(tabName) {
   document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${tabName}`));
 
   if (tabName === "stats") loadStats();
-  if (tabName === "users") loadUsers();
+  if (tabName === "users") {
+    loadUsers();
+    loadTeacherLinks();
+  }
   if (tabName === "ai-review") populateAiExamSelect();
+}
+
+function focusSidebarLogin() {
+  const input = document.getElementById("sideLoginCccd");
+  if (input) {
+    input.scrollIntoView({ behavior: "smooth", block: "center" });
+    input.focus();
+  } else {
+    openModal("loginModal");
+  }
 }
 
 // ============================================================================
@@ -241,6 +261,11 @@ function updateAuthUI() {
     btnLogin.classList.add("hidden");
     badge.textContent = `${user.full_name} (${user.role})`;
 
+    const sideName = document.getElementById("sideUserName");
+    const sideMeta = document.getElementById("sideUserMeta");
+    if (sideName) sideName.textContent = user.full_name;
+    if (sideMeta) sideMeta.textContent = `${user.role} • ${user.subject || user.department || "THPT Ea H'leo"}`;
+
     document.querySelectorAll(".auth-only").forEach(el => el.classList.remove("hidden"));
     document.querySelectorAll(".guest-only").forEach(el => el.classList.add("hidden"));
     document.querySelectorAll(".bgh-only").forEach(el => {
@@ -255,19 +280,14 @@ function updateAuthUI() {
     }
   } else {
     userMenu.classList.add("hidden");
-    btnLogin.classList.remove("hidden");
+    btnLogin.classList.add("hidden");
     document.querySelectorAll(".auth-only, .bgh-only").forEach(el => el.classList.add("hidden"));
     document.querySelectorAll(".guest-only").forEach(el => el.classList.remove("hidden"));
     switchTab("archive");
   }
 }
 
-async function handleLoginSubmit(e) {
-  e.preventDefault();
-  const cccd = document.getElementById("loginCccd").value.trim();
-  const password = document.getElementById("loginPass").value;
-  const btn = e.target.querySelector("button[type='submit']");
-
+async function performLogin(cccd, password, btn, formEl) {
   try {
     btn.disabled = true;
     btn.textContent = "Đang đăng nhập...";
@@ -276,18 +296,34 @@ async function handleLoginSubmit(e) {
     localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(res.user));
     updateAuthUI();
     closeModal("loginModal");
-    e.target.reset();
+    if (formEl) formEl.reset();
     showToast(`Chào mừng ${res.user.full_name}!`, "success");
 
     if (res.user.is_default_password) {
-      showToast("Bạn đang dùng mật khẩu mặc định (20262027). Hãy đổi mật khẩu để bảo mật!", "error");
+      showToast("Bạn đang dùng mật khẩu mặc định. Vui lòng đổi mật khẩu để bảo mật!", "error");
     }
   } catch (err) {
     showToast(err.message, "error");
   } finally {
     btn.disabled = false;
-    btn.textContent = "Đăng nhập";
+    btn.textContent = "🔐 Đăng nhập";
   }
+}
+
+async function handleLoginSubmit(e) {
+  e.preventDefault();
+  const cccd = document.getElementById("loginCccd").value.trim();
+  const password = document.getElementById("loginPass").value;
+  const btn = e.target.querySelector("button[type='submit']");
+  await performLogin(cccd, password, btn, e.target);
+}
+
+async function handleSidebarLoginSubmit(e) {
+  e.preventDefault();
+  const cccd = document.getElementById("sideLoginCccd").value.trim();
+  const password = document.getElementById("sideLoginPass").value;
+  const btn = e.target.querySelector("button[type='submit']");
+  await performLogin(cccd, password, btn, e.target);
 }
 
 async function handleChangePassSubmit(e) {
@@ -336,16 +372,19 @@ function handleApiConfigSubmit(e) {
   checkApiSetup();
   showToast("Đã lưu URL kết nối!", "success");
   loadExams();
+  loadTeacherLinks();
 }
 
 // ============================================================================
-// KHO ĐỀ THI (SẮP XẾP KHỐI -> KỲ THI -> MÔN -> DANH SÁCH THEO GV)
+// KHO ĐỀ THI (THEO KHỐI LỚP / KỲ THI / MÔN + 5 ĐỀ MỚI GỬI)
 // ============================================================================
 
 async function loadExams() {
   const container = document.getElementById("archiveContent");
+  const recentContainer = document.getElementById("recentExamsList");
   if (!getApiUrl()) {
     container.innerHTML = `<div class="empty-state">Chưa kết nối Google Apps Script. Hãy bấm <strong>⚙️ Kết nối</strong> ở góc trên bên phải.</div>`;
+    if (recentContainer) recentContainer.innerHTML = `<div class="empty-state">Chưa kết nối dữ liệu.</div>`;
     return;
   }
 
@@ -356,10 +395,40 @@ async function loadExams() {
     const heroCount = document.getElementById("heroExamCount");
     if (heroCount) heroCount.textContent = state.exams.length;
     renderArchive();
+    renderRecentExams();
     populateAiExamSelect();
   } catch (err) {
     container.innerHTML = `<div class="empty-state">Lỗi tải dữ liệu: ${escapeHtml(err.message)}</div>`;
   }
+}
+
+function setArchiveMode(mode) {
+  state.archiveMode = mode;
+  state.navPath = { grade: null, examType: null, subject: null };
+  document.getElementById("filterGrade").value = "";
+  document.getElementById("filterExamType").value = "";
+  document.getElementById("filterSubject").value = "";
+  document.getElementById("filterSearch").value = "";
+
+  document.querySelectorAll(".mode-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.mode === mode);
+  });
+
+  switchTab("archive");
+  renderArchive();
+  const ws = document.getElementById("workspaceSection");
+  if (ws) ws.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderRecentExams() {
+  const box = document.getElementById("recentExamsList");
+  if (!box) return;
+  const recent = state.exams.slice(0, 5);
+  if (!recent.length) {
+    box.innerHTML = `<div class="empty-state">Chưa có đề thi nào được gửi lên hệ thống.</div>`;
+    return;
+  }
+  renderExamList(recent, box);
 }
 
 function renderArchive() {
@@ -388,19 +457,72 @@ function renderArchive() {
     return;
   }
 
-  // Điều hướng dạng thư mục: Khối -> Kỳ thi -> Môn thi -> Danh sách GV
   const { grade, examType, subject } = state.navPath;
-  renderBreadcrumb(breadcrumb);
 
-  if (!grade) {
-    const grades = window.APP_CONFIG.GRADES;
-    container.innerHTML = grades.map(g => {
-      const count = state.exams.filter(e => e.grade === g).length;
+  // Chế độ 1: Đề thi theo Khối lớp
+  if (state.archiveMode === "byGrade") {
+    if (!grade) {
+      breadcrumb.innerHTML = `<button class="crumb-btn active">📁 Đề thi theo Khối lớp</button>`;
+      container.innerHTML = window.APP_CONFIG.GRADES.map(g => {
+        const count = state.exams.filter(e => e.grade === g).length;
+        return `
+          <div class="folder-card" onclick="navTo('${g}', null, null)">
+            <div class="folder-icon">📁</div>
+            <div>
+              <div class="folder-title">${escapeHtml(g)}</div>
+              <div class="folder-meta">${count} đề thi PDF</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      return;
+    }
+    breadcrumb.innerHTML = `
+      <button class="crumb-btn" onclick="navTo(null, null, null)">📁 Tất cả Khối</button>
+      <span>›</span>
+      <button class="crumb-btn active">${escapeHtml(grade)}</button>
+    `;
+    renderExamList(state.exams.filter(e => e.grade === grade), container);
+    return;
+  }
+
+  // Chế độ 2: Đề thi theo Kỳ thi
+  if (state.archiveMode === "byType") {
+    if (!examType) {
+      breadcrumb.innerHTML = `<button class="crumb-btn active">🗂️ Đề thi theo Kỳ thi</button>`;
+      container.innerHTML = window.APP_CONFIG.EXAM_TYPES.map(t => {
+        const count = state.exams.filter(e => e.exam_type === t).length;
+        return `
+          <div class="folder-card" onclick="navTo(null, '${t}', null)">
+            <div class="folder-icon">🗂️</div>
+            <div>
+              <div class="folder-title">${escapeHtml(t)}</div>
+              <div class="folder-meta">${count} đề thi PDF</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      return;
+    }
+    breadcrumb.innerHTML = `
+      <button class="crumb-btn" onclick="navTo(null, null, null)">🗂️ Tất cả Kỳ thi</button>
+      <span>›</span>
+      <button class="crumb-btn active">${escapeHtml(examType)}</button>
+    `;
+    renderExamList(state.exams.filter(e => e.exam_type === examType), container);
+    return;
+  }
+
+  // Chế độ 3: Đề thi theo Môn
+  if (!subject) {
+    breadcrumb.innerHTML = `<button class="crumb-btn active">📘 Đề thi theo Môn</button>`;
+    container.innerHTML = window.APP_CONFIG.SUBJECTS.map(s => {
+      const count = state.exams.filter(e => e.subject === s).length;
       return `
-        <div class="folder-card" onclick="navTo('${g}', null, null)">
-          <div class="folder-icon">📁</div>
+        <div class="folder-card" onclick="navTo(null, null, '${s}')">
+          <div class="folder-icon">📘</div>
           <div>
-            <div class="folder-title">${escapeHtml(g)}</div>
+            <div class="folder-title">${escapeHtml(s)}</div>
             <div class="folder-meta">${count} đề thi PDF</div>
           </div>
         </div>
@@ -408,43 +530,12 @@ function renderArchive() {
     }).join("");
     return;
   }
-
-  if (!examType) {
-    const types = window.APP_CONFIG.EXAM_TYPES;
-    container.innerHTML = types.map(t => {
-      const count = state.exams.filter(e => e.grade === grade && e.exam_type === t).length;
-      return `
-        <div class="folder-card" onclick="navTo('${grade}', '${t}', null)">
-          <div class="folder-icon">🗂️</div>
-          <div>
-            <div class="folder-title">${escapeHtml(t)}</div>
-            <div class="folder-meta">${count} đề thi</div>
-          </div>
-        </div>
-      `;
-    }).join("");
-    return;
-  }
-
-  if (!subject) {
-    const subjects = window.APP_CONFIG.SUBJECTS;
-    container.innerHTML = subjects.map(s => {
-      const count = state.exams.filter(e => e.grade === grade && e.exam_type === examType && e.subject === s).length;
-      return `
-        <div class="folder-card" onclick="navTo('${grade}', '${examType}', '${s}')">
-          <div class="folder-icon">📘</div>
-          <div>
-            <div class="folder-title">${escapeHtml(s)}</div>
-            <div class="folder-meta">${count} đề thi</div>
-          </div>
-        </div>
-      `;
-    }).join("");
-    return;
-  }
-
-  const list = state.exams.filter(e => e.grade === grade && e.exam_type === examType && e.subject === subject);
-  renderExamList(list, container);
+  breadcrumb.innerHTML = `
+    <button class="crumb-btn" onclick="navTo(null, null, null)">📘 Tất cả Môn</button>
+    <span>›</span>
+    <button class="crumb-btn active">${escapeHtml(subject)}</button>
+  `;
+  renderExamList(state.exams.filter(e => e.subject === subject), container);
 }
 
 function navTo(grade, examType, subject) {
@@ -968,4 +1059,114 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+// ============================================================================
+// ĐƯỜNG LINK CÔNG CỤ GIÁO VIÊN (ADMIN BGH SỬA ĐƯỢC)
+// ============================================================================
+
+const DEFAULT_TEACHER_LINKS = [
+  { id: "DEF_1", title: "Cổng Công Cụ Hoàng Tuyên", url: "https://hoangtuyen47.github.io/", icon: "🧰", description: "Kho học liệu & công cụ giảng dạy" },
+  { id: "DEF_2", title: "Google Drive Kho Đề", url: "https://drive.google.com/", icon: "📁", description: "Thư mục lưu trữ đề thi PDF" },
+  { id: "DEF_3", title: "Google AI Studio", url: "https://aistudio.google.com/", icon: "🤖", description: "Lấy Gemini API Key miễn phí" }
+];
+
+async function loadTeacherLinks() {
+  if (!getApiUrl()) {
+    state.teacherLinks = DEFAULT_TEACHER_LINKS;
+    renderTeacherLinks();
+    return;
+  }
+  try {
+    const res = await callApi("getTeacherLinks");
+    state.teacherLinks = (res.links && res.links.length) ? res.links : DEFAULT_TEACHER_LINKS;
+  } catch (e) {
+    state.teacherLinks = DEFAULT_TEACHER_LINKS;
+  }
+  renderTeacherLinks();
+}
+
+function renderTeacherLinks() {
+  const listEl = document.getElementById("teacherLinksList");
+  if (listEl) {
+    if (!state.teacherLinks.length) {
+      listEl.innerHTML = `<div class="muted small">Chưa có đường dẫn công cụ nào.</div>`;
+    } else {
+      listEl.innerHTML = state.teacherLinks.map(l => `
+        <a class="teacher-link-item" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">
+          <span class="tl-icon">${escapeHtml(l.icon || "🔗")}</span>
+          <div class="tl-info">
+            <div class="tl-title">${escapeHtml(l.title)}</div>
+            <div class="tl-desc">${escapeHtml(l.description || l.url)}</div>
+          </div>
+          <span class="muted">↗</span>
+        </a>
+      `).join("");
+    }
+  }
+
+  const adminBody = document.getElementById("adminLinksTableBody");
+  if (adminBody) {
+    adminBody.innerHTML = state.teacherLinks.map(l => `
+      <tr>
+        <td>${escapeHtml(l.icon || "🔗")} <strong>${escapeHtml(l.title)}</strong><br><small class="muted">${escapeHtml(l.description || "")}</small></td>
+        <td><a href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.url)}</a></td>
+        <td>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline btn-sm" onclick="editTeacherLink('${escapeHtml(l.id)}')">Sửa</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteTeacherLink('${escapeHtml(l.id)}')">Xóa</button>
+          </div>
+        </td>
+      </tr>
+    `).join("");
+  }
+}
+
+function editTeacherLink(id) {
+  const link = state.teacherLinks.find(l => String(l.id) === String(id));
+  if (!link) return;
+  document.getElementById("linkId").value = link.id;
+  document.getElementById("linkTitle").value = link.title;
+  document.getElementById("linkUrl").value = link.url;
+  document.getElementById("linkIcon").value = link.icon || "🔗";
+  document.getElementById("linkDesc").value = link.description || "";
+}
+
+function resetLinkForm() {
+  const form = document.getElementById("teacherLinkForm");
+  if (form) form.reset();
+  const idEl = document.getElementById("linkId");
+  if (idEl) idEl.value = "";
+}
+
+async function handleSaveTeacherLink(e) {
+  e.preventDefault();
+  if (!state.user || state.user.role !== "BGH") return;
+  try {
+    const res = await callApi("saveTeacherLink", {
+      actorCccd: state.user.cccd,
+      id: document.getElementById("linkId").value.trim(),
+      title: document.getElementById("linkTitle").value.trim(),
+      url: document.getElementById("linkUrl").value.trim(),
+      icon: document.getElementById("linkIcon").value.trim() || "🔗",
+      description: document.getElementById("linkDesc").value.trim()
+    });
+    showToast(res.message, "success");
+    resetLinkForm();
+    await loadTeacherLinks();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
+}
+
+async function deleteTeacherLink(id) {
+  if (!state.user || state.user.role !== "BGH") return;
+  if (!confirm("Bạn có chắc muốn xóa đường dẫn công cụ này?")) return;
+  try {
+    await callApi("deleteTeacherLink", { actorCccd: state.user.cccd, id });
+    showToast("Đã xóa liên kết công cụ.", "success");
+    await loadTeacherLinks();
+  } catch (err) {
+    showToast(err.message, "error");
+  }
 }

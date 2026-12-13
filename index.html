@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#c82333" />
-  <title>Kho Đề Thi &amp; Công Cụ - Trường THPT Ea H'leo</title>
+  <title>Hệ thống lưu trữ đề thi trường THPT Ea H'leo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -13,7 +13,7 @@
 </head>
 <body>
   <!-- ===================================================================== -->
-  <!-- HEADER 3 TẦNG GIỐNG ẢNH MẪU                                           -->
+  <!-- HEADER 3 TẦNG                                                         -->
   <!-- ===================================================================== -->
   <header class="site-header">
     <!-- Tầng 1: Banner Đỏ có lưới & Banner minh họa bên phải -->
@@ -26,8 +26,8 @@
             <span>CỔNG CHUYỂN ĐỔI SỐ &amp; KHẢO THÍ</span>
           </div>
           <h1 class="banner-title">
-            <span>Kho đề thi &amp; công cụ</span>
-            <span class="banner-highlight">— THPT Ea H'leo</span>
+            <span>Hệ thống lưu trữ đề thi</span>
+            <span class="banner-highlight">trường THPT Ea H'leo</span>
           </h1>
           <p class="banner-sub">
             Lưu trữ đề thi PDF chuẩn hóa trên Google Drive, thống kê tổ chuyên môn &amp; thẩm định ma trận bằng Gemini AI
@@ -35,37 +35,34 @@
         </div>
 
         <div class="banner-right-art">
-          <img src="assets/banner-right.svg" alt="Thư viện đề thi & Trợ lý AI THPT Ea H'leo" class="banner-art-img" />
+          <img src="assets/banner-right.svg" alt="Hệ thống lưu trữ đề thi trường THPT Ea H'leo" class="banner-art-img" />
         </div>
       </div>
     </div>
 
-    <!-- Tầng 2: Thanh Slogan Đỏ Đậm -->
+    <!-- Tầng 2: Thanh Slogan Đỏ Đậm (Đã bỏ chữ EDTECH & AI • 2026) -->
     <div class="school-nav-gradient">
       <div class="container slogan-inner">
         <div class="slogan-text">
           <span class="slogan-badge">🚀</span>
           <span>ĐỔI MỚI SÁNG TẠO • ỨNG DỤNG CÔNG NGHỆ &amp; AI • CHUẨN HÓA KHO ĐỀ THI THPT EA H'LEO</span>
         </div>
-        <div class="slogan-right">
-          <span>✨ EDTECH &amp; AI • 2026</span>
-        </div>
       </div>
     </div>
 
-    <!-- Tầng 3: Thanh Phụ (Ngày tháng + Tìm kiếm + Tài khoản) -->
+    <!-- Tầng 3: Thanh Phụ (Ngày tháng + Tìm kiếm + Kết nối) -->
     <div class="sub-header-bar">
       <div class="container sub-header-inner">
         <div class="date-info">
           <span class="text-red">📅</span>
           <strong id="currentDateText">Hôm nay</strong>
           <span class="sep">|</span>
-          <span class="muted">Cổng tra cứu đề thi &amp; công cụ — Trường THPT Ea H'leo</span>
+          <span class="muted">Hệ thống lưu trữ đề thi trường THPT Ea H'leo</span>
         </div>
 
         <div class="sub-actions">
           <div class="top-search-wrap">
-            <input type="text" id="topSearchInput" placeholder="Tìm kiếm công cụ, giáo viên, môn thi..." />
+            <input type="text" id="topSearchInput" placeholder="Tìm kiếm giáo viên, môn thi..." />
             <button class="btn btn-primary-red btn-sm" id="btnTopSearch">Tìm</button>
           </div>
           <button class="btn btn-outline btn-sm" id="btnApiConfig" title="Cấu hình Google Apps Script">⚙️ Kết nối</button>
@@ -74,7 +71,7 @@
             <button class="btn btn-outline btn-sm" id="btnChangePass">Đổi MK</button>
             <button class="btn btn-outline btn-sm" id="btnLogout">Đăng xuất</button>
           </div>
-          <button class="btn btn-primary-red btn-sm" id="btnOpenLogin">🔐 Đăng nhập</button>
+          <button class="btn btn-primary-red btn-sm hidden" id="btnOpenLogin">🔐 Đăng nhập</button>
         </div>
       </div>
     </div>
@@ -89,72 +86,94 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- BỐ CỤC 2 CỘT: SIDEBAR TRÁI + SHOWCASE CARDS & WORKSPACE PHẢI          -->
+  <!-- BỐ CỤC 2 CỘT: SIDEBAR TRÁI + KHO ĐỀ & CÔNG CỤ PHẢI                    -->
   <!-- ===================================================================== -->
   <main class="container portal-main">
     <div class="portal-grid">
 
-      <!-- CỘT TRÁI: THÔNG TIN ĐƠN VỊ & KẾT NỐI NHANH -->
+      <!-- CỘT TRÁI: LOGO TRƯỜNG + KHUNG ĐĂNG NHẬP + LINK CÔNG CỤ GIÁO VIÊN -->
       <aside class="sidebar-left-panel">
+
+        <!-- 1. Thông tin trường (Avatar Logo Trường) -->
         <div class="portal-card sidebar-card">
           <div class="section-header">
-            <span class="section-title">Thông tin đơn vị</span>
+            <span class="section-title">Trường THPT Ea H'leo</span>
           </div>
 
           <div class="profile-box">
             <div class="avatar-ring">
-              <div class="avatar-crest">EH</div>
+              <img
+                src="assets/school-logo.png"
+                onerror="this.onerror=null; this.src='assets/school-logo.svg';"
+                alt="Logo Trường THPT Ea H'leo"
+                class="avatar-logo-img"
+              />
               <span class="online-dot" title="Hệ thống đang hoạt động"></span>
             </div>
-            <h3 class="profile-name">THPT Ea H'leo</h3>
+            <h3 class="profile-name">Trường THPT Ea H'leo</h3>
             <p class="profile-bio">
-              Chào mừng quý thầy cô Ban Giám Hiệu, giáo viên và các em học sinh! Cổng thông tin tổng hợp kho đề thi PDF, công cụ nộp đề tự động và trợ lý AI thẩm định ma trận.
+              Chào mừng quý thầy cô Ban Giám Hiệu, giáo viên và các em học sinh! Cổng thông tin lưu trữ đề thi PDF chuẩn hóa, nộp đề tự động và thẩm định ma trận bằng AI.
             </p>
-
-            <div class="connect-block">
-              <div class="connect-label">TRUY CẬP &amp; TÀI KHOẢN NHANH:</div>
-              <div class="connect-grid">
-                <button class="connect-btn cb-blue" onclick="openTool('archive')">
-                  <span>📚</span> Kho Đề (<strong id="heroExamCount">0</strong>)
-                </button>
-                <button class="connect-btn cb-sky" onclick="openTool('upload', true)">
-                  <span>📤</span> Nộp Đề
-                </button>
-                <button class="connect-btn cb-rose guest-only" id="guestLoginTile" onclick="openModal('loginModal')">
-                  <span>🔑</span> Đăng nhập
-                </button>
-                <button class="connect-btn cb-rose auth-only hidden" onclick="openModal('changePassModal')">
-                  <span>🔒</span> Đổi MK
-                </button>
-                <button class="connect-btn cb-dark" onclick="openApiConfigModal()">
-                  <span>⚙️</span> Kết nối
-                </button>
-              </div>
-              <small class="muted block-note">Tài khoản GV: Số CCCD • MK mặc định: <code>20262027</code></small>
-            </div>
           </div>
         </div>
 
-        <!-- Thẻ tóm tắt quy trình -->
+        <!-- 2. Khung đăng nhập trực tiếp cho Giáo viên / Ban Giám Hiệu -->
         <div class="portal-card sidebar-card">
           <div class="section-header">
-            <span class="section-title">Quy chuẩn lưu trữ</span>
+            <span class="section-title">Đăng nhập GV / BGH</span>
           </div>
-          <ul class="rule-list">
-            <li>Phân loại: <strong>Khối lớp – Kỳ thi – Môn thi</strong>.</li>
-            <li>File Word (<code>.doc/.docx</code>) tự động chuyển sang <strong>PDF</strong> trên Google Drive.</li>
-            <li>BGH theo dõi tiến độ nộp đủ/thiếu &amp; dùng <strong>Gemini AI</strong> soi ma trận, đáp án.</li>
-          </ul>
+
+          <!-- Form đăng nhập khi chưa đăng nhập -->
+          <form id="sidebarLoginForm" class="guest-only">
+            <div class="form-field">
+              <label for="sideLoginCccd">Tên tài khoản (Số CCCD)</label>
+              <input type="text" id="sideLoginCccd" required placeholder="Nhập số CCCD..." />
+            </div>
+            <div class="form-field">
+              <label for="sideLoginPass">Mật khẩu</label>
+              <input type="password" id="sideLoginPass" required placeholder="Nhập mật khẩu..." />
+            </div>
+            <button type="submit" class="btn btn-primary-red btn-block">🔐 Đăng nhập</button>
+          </form>
+
+          <!-- Thông tin tài khoản khi đã đăng nhập -->
+          <div id="sidebarUserBox" class="auth-only hidden">
+            <div class="logged-user-card">
+              <div class="logged-name" id="sideUserName"></div>
+              <div class="logged-meta" id="sideUserMeta"></div>
+            </div>
+            <div class="logged-actions">
+              <button type="button" class="btn btn-primary-red btn-sm flex-1" onclick="openTool('upload', true)">📤 Nộp đề</button>
+              <button type="button" class="btn btn-outline btn-sm flex-1" onclick="openModal('changePassModal')">🔒 Đổi MK</button>
+            </div>
+            <div class="logged-actions bgh-only hidden mt-8">
+              <button type="button" class="btn btn-outline btn-sm flex-1" onclick="openTool('stats', true, true)">📊 Thống kê</button>
+              <button type="button" class="btn btn-outline btn-sm flex-1" onclick="openTool('users', true, true)">⚙️ Quản trị</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm btn-block mt-8" onclick="logout()">Đăng xuất</button>
+          </div>
         </div>
+
+        <!-- 3. Đường link các công cụ dành cho giáo viên (Admin sửa được) -->
+        <div class="portal-card sidebar-card">
+          <div class="panel-header">
+            <div class="section-header">
+              <span class="section-title">Công cụ giáo viên</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm bgh-only hidden" onclick="openTool('users', true, true)" title="Chỉnh sửa danh sách công cụ">✏️</button>
+          </div>
+          <div id="teacherLinksList" class="teacher-links-list">
+            <div class="muted small">Đang tải danh sách công cụ...</div>
+          </div>
+        </div>
+
       </aside>
 
-      <!-- CỘT PHẢI: SHOWCASE CARDS (2 CỘT) + WORKSPACE CÔNG CỤ -->
+      <!-- CỘT PHẢI: SHOWCASE CARDS + KHO ĐỀ THI + 5 ĐỀ THI MỚI GỬI -->
       <div class="portal-content">
 
-        <!-- LƯỚI THẺ CÔNG CỤ HIỆN ĐẠI (GIỐNG ẢNH MẪU) -->
+        <!-- LƯỚI THẺ CÔNG CỤ HIỆN ĐẠI -->
         <div class="showcase-grid" id="navTabs">
-
-          <!-- Card 1: Kho Đề Thi -->
           <article class="showcase-card nav-btn active" data-tab="archive">
             <div class="showcase-cover">
               <img src="assets/cover-archive.svg" alt="Kho đề thi PDF" />
@@ -164,18 +183,17 @@
             <div class="showcase-body">
               <h3>Kho Đề Thi Tham Khảo Chuẩn PDF</h3>
               <ul class="check-list">
-                <li>Sắp xếp khoa học theo Khối lớp – Kỳ thi – Môn thi</li>
+                <li>Xem theo Khối lớp (10, 11, 12), Kỳ thi hoặc Môn thi</li>
                 <li>Hiển thị danh sách đề theo từng Giáo viên &amp; có đáp án</li>
                 <li>Học sinh và giáo viên xem, tải PDF tham khảo miễn phí</li>
               </ul>
               <div class="showcase-actions">
                 <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('archive')">Mở kho đề ↗</button>
-                <button class="btn btn-outline btn-sm flex-1" onclick="openTool('archive')">🔍 Lọc tìm</button>
+                <button class="btn btn-outline btn-sm flex-1" onclick="setArchiveMode('byGrade')">📁 Theo khối</button>
               </div>
             </div>
           </article>
 
-          <!-- Card 2: Nộp Đề Thi -->
           <article class="showcase-card nav-btn" data-tab="upload">
             <div class="showcase-cover">
               <img src="assets/cover-upload.svg" alt="Nộp đề thi Word PDF" />
@@ -191,13 +209,12 @@
               </ul>
               <div class="showcase-actions">
                 <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('upload', true)">Nộp đề ngay ↗</button>
-                <button class="btn btn-outline btn-sm flex-1" onclick="openModal('loginModal')">🔑 Đăng nhập</button>
+                <button class="btn btn-outline btn-sm flex-1" onclick="focusSidebarLogin()">🔑 Đăng nhập</button>
               </div>
             </div>
           </article>
 
-          <!-- Card 3: Thống Kê BGH -->
-          <article class="showcase-card nav-btn bgh-card" data-tab="stats">
+          <article class="showcase-card nav-btn" data-tab="stats">
             <div class="showcase-cover">
               <img src="assets/cover-stats.svg" alt="Thống kê Ban Giám Hiệu" />
               <span class="cover-tag tag-amber">Quản trị số</span>
@@ -212,13 +229,12 @@
               </ul>
               <div class="showcase-actions">
                 <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('stats', true, true)">Xem thống kê ↗</button>
-                <button class="btn btn-outline btn-sm flex-1" onclick="openTool('users', true, true)">👥 Quản lý GV</button>
+                <button class="btn btn-outline btn-sm flex-1" onclick="openTool('users', true, true)">⚙️ Quản trị</button>
               </div>
             </div>
           </article>
 
-          <!-- Card 4: AI Đánh Giá Đề -->
-          <article class="showcase-card nav-btn bgh-card" data-tab="ai-review">
+          <article class="showcase-card nav-btn" data-tab="ai-review">
             <div class="showcase-cover">
               <img src="assets/cover-ai.svg" alt="Gemini AI Đánh Giá Đề Thi" />
               <span class="cover-tag tag-purple">Gemini AI</span>
@@ -237,13 +253,12 @@
               </div>
             </div>
           </article>
-
         </div>
 
-        <!-- KHÔNG GIAN LÀM VIỆC CỦA CÔNG CỤ ĐANG CHỌN -->
+        <!-- KHÔNG GIAN LÀM VIỆC -->
         <div id="workspaceSection" class="workspace-wrap">
 
-          <!-- TAB 1: KHO ĐỀ THI -->
+          <!-- TAB 1: KHO ĐỀ THI (LUÔN HIỂN THỊ MẶC ĐỊNH VỚI 3 TÙY CHỌN XEM) -->
           <section id="tab-archive" class="tab-panel active">
             <div class="portal-card">
               <div class="panel-header">
@@ -252,8 +267,21 @@
                 </div>
                 <button class="btn btn-outline btn-sm" id="btnRefreshExams">🔄 Làm mới</button>
               </div>
-              <p class="muted small mb-14">Sắp xếp theo <strong>Khối lớp – Kỳ thi – Môn thi</strong>. Mở từng môn để xem danh sách đề thi theo giáo viên.</p>
 
+              <!-- 3 Tùy chọn phân loại trực tiếp: Theo Khối lớp | Theo Kỳ thi | Theo Môn -->
+              <div class="mode-switcher">
+                <button type="button" class="mode-btn active" data-mode="byGrade" onclick="setArchiveMode('byGrade')">
+                  📁 Đề thi theo Khối lớp
+                </button>
+                <button type="button" class="mode-btn" data-mode="byType" onclick="setArchiveMode('byType')">
+                  🗂️ Đề thi theo Kỳ thi
+                </button>
+                <button type="button" class="mode-btn" data-mode="bySubject" onclick="setArchiveMode('bySubject')">
+                  📘 Đề thi theo Môn
+                </button>
+              </div>
+
+              <!-- Bộ lọc nhanh -->
               <div class="filter-bar">
                 <div class="filter-group">
                   <label>Khối lớp</label>
@@ -293,6 +321,7 @@
                 <div class="section-header">
                   <span class="section-title">Nộp Đề Thi Lên Hệ Thống</span>
                 </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openTool('archive')">← Về Kho đề</button>
               </div>
               <p class="muted small mb-14">Hỗ trợ file Word (.doc, .docx) và PDF (.pdf). Hệ thống tự động đổi tên chuẩn, phân loại vào thư mục Google Drive và chuyển toàn bộ sang PDF.</p>
 
@@ -351,6 +380,7 @@
                     <option value="">Tất cả kỳ thi</option>
                   </select>
                   <button class="btn btn-outline btn-sm" id="btnLoadStats">🔄 Cập nhật</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="openTool('archive')">← Về Kho đề</button>
                 </div>
               </div>
 
@@ -402,6 +432,7 @@
                 <div class="section-header">
                   <span class="section-title">AI Đánh Giá Đề Thi Theo Ma Trận (Gemini)</span>
                 </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openTool('archive')">← Về Kho đề</button>
               </div>
               <p class="muted small mb-14">Đối chiếu đề thi PDF với Ma trận đề thi tải lên để đánh giá độ bám sát, mức độ khó/dễ và kiểm tra tính chính xác của đáp án.</p>
 
@@ -458,8 +489,59 @@
             </div>
           </section>
 
-          <!-- TAB 5: QUẢN LÝ TÀI KHOẢN GIÁO VIÊN -->
+          <!-- TAB 5: QUẢN TRỊ BGH (TÀI KHOẢN GV + LINK CÔNG CỤ GIÁO VIÊN) -->
           <section id="tab-users" class="tab-panel">
+            <div class="portal-card mb-14">
+              <div class="panel-header">
+                <div class="section-header">
+                  <span class="section-title">Quản Lý Đường Link Công Cụ Giáo Viên</span>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openTool('archive')">← Về Kho đề</button>
+              </div>
+              <p class="muted small mb-14">Các liên kết này hiển thị trực tiếp ở cột bên trái cho toàn bộ giáo viên sử dụng.</p>
+
+              <div class="users-layout">
+                <form id="teacherLinkForm">
+                  <input type="hidden" id="linkId" />
+                  <div class="form-field">
+                    <label>Tên công cụ <span class="req">*</span></label>
+                    <input type="text" id="linkTitle" required placeholder="VD: Cổng học liệu STEM" />
+                  </div>
+                  <div class="form-field">
+                    <label>Đường dẫn URL <span class="req">*</span></label>
+                    <input type="url" id="linkUrl" required placeholder="https://..." />
+                  </div>
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label>Biểu tượng (Emoji)</label>
+                      <input type="text" id="linkIcon" value="🔗" />
+                    </div>
+                    <div class="form-field">
+                      <label>Mô tả ngắn</label>
+                      <input type="text" id="linkDesc" placeholder="Tài liệu giảng dạy..." />
+                    </div>
+                  </div>
+                  <div class="header-actions">
+                    <button type="submit" class="btn btn-primary-red btn-sm">💾 Lưu liên kết</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="resetLinkForm()">Hủy</button>
+                  </div>
+                </form>
+
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Công cụ</th>
+                        <th>Đường dẫn</th>
+                        <th>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adminLinksTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
             <div class="portal-card">
               <div class="panel-header">
                 <div class="section-header">
@@ -467,7 +549,7 @@
                 </div>
                 <button class="btn btn-outline btn-sm" id="btnRefreshUsers">🔄 Tải lại</button>
               </div>
-              <p class="muted small mb-14">Tên đăng nhập là số CCCD, mật khẩu mặc định <code>20262027</code>. Giáo viên tự đổi mật khẩu sau khi đăng nhập.</p>
+              <p class="muted small mb-14">Tên đăng nhập của giáo viên là số CCCD.</p>
 
               <div class="users-layout">
                 <div class="user-form-box">
@@ -499,7 +581,7 @@
                     <div class="form-field checkbox-field">
                       <label class="checkbox-label">
                         <input type="checkbox" id="uResetPass" />
-                        <span>Đặt lại mật khẩu về mặc định (20262027)</span>
+                        <span>Đặt lại mật khẩu về mặc định</span>
                       </label>
                     </div>
                     <button type="submit" class="btn btn-primary-red btn-block">💾 Lưu tài khoản</button>
@@ -534,14 +616,28 @@
           </section>
 
         </div>
+
+        <!-- DANH SÁCH 5 ĐỀ THI MỚI GỬI (LUÔN HIỂN THỊ PHÍA DƯỚI) -->
+        <section id="recentExamsSection" class="portal-card mt-18">
+          <div class="panel-header">
+            <div class="section-header">
+              <span class="section-title">5 Đề Thi Mới Gửi Gần Đây</span>
+            </div>
+            <span class="badge badge-info" id="recentCountBadge">Mới cập nhật</span>
+          </div>
+          <div id="recentExamsList" class="exam-list mt-8">
+            <div class="empty-state">Đang tải đề thi mới nhất...</div>
+          </div>
+        </section>
+
       </div>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>© 2026 Trường THPT Ea H'leo • Cổng Lưu Trữ &amp; Đánh Giá Đề Thi</span>
-      <span class="muted">Lưu trữ trên Google Drive &amp; Google Sheets</span>
+      <span>© 2026 Hệ thống lưu trữ đề thi trường THPT Ea H'leo</span>
+      <strong>Góp ý - báo lỗi: Hoàng Tuyên</strong>
     </div>
   </footer>
 
@@ -555,12 +651,12 @@
       </div>
       <form id="loginForm">
         <div class="form-field">
-          <label for="loginCccd">Số CCCD (hoặc mã BGH)</label>
+          <label for="loginCccd">Tên tài khoản (Số CCCD)</label>
           <input type="text" id="loginCccd" required placeholder="Nhập số CCCD..." />
         </div>
         <div class="form-field">
           <label for="loginPass">Mật khẩu</label>
-          <input type="password" id="loginPass" required placeholder="Mặc định: 20262027" />
+          <input type="password" id="loginPass" required placeholder="Nhập mật khẩu..." />
         </div>
         <button type="submit" class="btn btn-primary-red btn-block">Đăng nhập</button>
       </form>
