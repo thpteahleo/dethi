@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Đề Thi - Trường THPT Ea H'leo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Marked.js để hiển thị báo cáo Markdown từ Gemini AI -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">EH</div>
+        <div>
+          <div class="brand-school">TRƯỜNG THPT EA H'LEO</div>
+          <div class="brand-sub">Hệ thống Lưu trữ &amp; Đánh giá Đề thi</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" id="navTabs">
+        <button class="nav-btn active" data-tab="archive">📚 Kho Đề Thi</button>
+        <button class="nav-btn auth-only hidden" data-tab="upload">📤 Nộp Đề Thi</button>
+        <button class="nav-btn bgh-only hidden" data-tab="stats">📊 Thống Kê BGH</button>
+        <button class="nav-btn bgh-only hidden" data-tab="ai-review">🤖 AI Đánh Giá Đề</button>
+        <button class="nav-btn bgh-only hidden" data-tab="users">👥 Quản Lý GV</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" id="btnApiConfig" title="Cài đặt kết nối Google Apps Script">⚙️ Kết nối</button>
+        <div id="userMenu" class="user-menu hidden">
+          <span class="user-pill" id="userBadge"></span>
+          <button class="btn btn-ghost btn-sm" id="btnChangePass">Đổi MK</button>
+          <button class="btn btn-outline btn-sm" id="btnLogout">Đăng xuất</button>
+        </div>
+        <button class="btn btn-primary btn-sm" id="btnOpenLogin">Đăng nhập</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Cảnh báo chưa cấu hình URL Apps Script -->
+  <div id="setupBanner" class="setup-banner hidden">
+    <div class="container setup-banner-inner">
+      <span>⚠️ Chưa cấu hình URL Google Apps Script Backend. Vui lòng bấm <strong>⚙️ Kết nối</strong> để dán URL Web App.</span>
+      <button class="btn btn-sm btn-primary" onclick="openApiConfigModal()">Cấu hình ngay</button>
+    </div>
+  </div>
+
+  <!-- Nội dung chính -->
+  <main class="container main-content">
+
+    <!-- TAB 1: KHO ĐỀ THI (Sắp xếp Khối lớp -> Kỳ thi -> Môn thi -> Danh sách theo GV) -->
+    <section id="tab-archive" class="tab-panel active">
+      <div class="panel-header">
+        <div>
+          <h1>Kho Đề Thi Tham Khảo (PDF)</h1>
+          <p class="muted">Phân loại theo Khối lớp – Kỳ thi – Môn thi. Tất cả đề thi đã được chuyển sang định dạng PDF để giáo viên và học sinh tải về tham khảo.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline btn-sm" id="btnRefreshExams">🔄 Làm mới</button>
+        </div>
+      </div>
+
+      <!-- Thanh lọc nhanh -->
+      <div class="card filter-bar">
+        <div class="filter-group">
+          <label>Khối lớp</label>
+          <select id="filterGrade">
+            <option value="">Tất cả khối</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Kỳ thi</label>
+          <select id="filterExamType">
+            <option value="">Tất cả kỳ thi</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>Môn thi</label>
+          <select id="filterSubject">
+            <option value="">Tất cả môn</option>
+          </select>
+        </div>
+        <div class="filter-group filter-search">
+          <label>Tìm giáo viên / tên file</label>
+          <input type="text" id="filterSearch" placeholder="Nhập tên giáo viên hoặc từ khóa..." />
+        </div>
+      </div>
+
+      <!-- Điều hướng dạng thư mục: Khối -> Kỳ -> Môn -> Danh sách đề theo GV -->
+      <div id="archiveBreadcrumb" class="breadcrumb"></div>
+      <div id="archiveContent" class="archive-grid">
+        <div class="empty-state">Đang tải danh sách đề thi...</div>
+      </div>
+    </section>
+
+    <!-- TAB 2: NỘP ĐỀ THI (GIÁO VIÊN / BGH) -->
+    <section id="tab-upload" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Nộp Đề Thi Lên Hệ Thống</h1>
+          <p class="muted">Hỗ trợ file Word (.doc, .docx) và PDF (.pdf). Hệ thống tự động đổi tên chuẩn, phân loại vào thư mục Google Drive và chuyển toàn bộ sang PDF.</p>
+        </div>
+      </div>
+
+      <div class="card form-card">
+        <form id="uploadExamForm">
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="upGrade">Khối lớp <span class="req">*</span></label>
+              <select id="upGrade" required></select>
+            </div>
+            <div class="form-field">
+              <label for="upExamType">Kỳ thi <span class="req">*</span></label>
+              <select id="upExamType" required></select>
+            </div>
+            <div class="form-field">
+              <label for="upSubject">Môn thi <span class="req">*</span></label>
+              <select id="upSubject" required></select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="upFile">Chọn file đề thi (Word hoặc PDF, tối đa 15MB) <span class="req">*</span></label>
+            <div class="file-dropzone" id="fileDropzone">
+              <input type="file" id="upFile" accept=".doc,.docx,.pdf,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required />
+              <div class="dropzone-text" id="dropzoneText">
+                📄 Kéo thả file vào đây hoặc <strong>bấm để chọn file</strong> (.doc, .docx, .pdf)
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field checkbox-field">
+            <label class="checkbox-label">
+              <input type="checkbox" id="upHasAnswer" checked />
+              <span>Tôi xác nhận đề thi tải lên <strong>đã bao gồm Đáp án / Hướng dẫn chấm</strong> bên trong file.</span>
+            </label>
+          </div>
+
+          <div class="upload-preview" id="uploadPreviewName"></div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="btnSubmitExam">🚀 Tải lên &amp; Chuyển đổi PDF</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB 3: THỐNG KÊ BAN GIÁM HIỆU -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Thống Kê Nộp Đề Thi Theo Tổ / Môn</h1>
+          <p class="muted">Theo dõi tiến độ nộp đề của các tổ chuyên môn và từng môn học để kịp thời nhắc nhở.</p>
+        </div>
+        <div class="header-actions">
+          <select id="statsGradeFilter" class="inline-select">
+            <option value="">Tất cả khối</option>
+          </select>
+          <select id="statsTypeFilter" class="inline-select">
+            <option value="">Tất cả kỳ thi</option>
+          </select>
+          <button class="btn btn-outline btn-sm" id="btnLoadStats">🔄 Cập nhật</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid">
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng số đề đã nộp</div>
+          <div class="kpi-value" id="kpiTotalExams">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tổng số giáo viên</div>
+          <div class="kpi-value" id="kpiTotalTeachers">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Môn đã đạt định mức</div>
+          <div class="kpi-value text-success" id="kpiSubjectsOk">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Môn còn thiếu đề</div>
+          <div class="kpi-value text-danger" id="kpiSubjectsMissing">0</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="data-table" id="statsTable">
+            <thead>
+              <tr>
+                <th>Tổ chuyên môn</th>
+                <th>Môn học</th>
+                <th>Định mức</th>
+                <th>Đã nộp</th>
+                <th>Trạng thái</th>
+                <th>GV đã nộp</th>
+                <th>GV chưa nộp</th>
+                <th>Điều chỉnh ĐM</th>
+              </tr>
+            </thead>
+            <tbody id="statsTableBody">
+              <tr><td colspan="8" class="text-center muted">Bấm "Cập nhật" để tải thống kê.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI ĐÁNH GIÁ ĐỀ THI (GEMINI) -->
+    <section id="tab-ai-review" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>AI Đánh Giá Đề Thi Theo Ma Trận (Gemini)</h1>
+          <p class="muted">Đối chiếu đề thi PDF với Ma trận đề thi tải lên để đánh giá độ bám sát, mức độ khó/dễ và kiểm tra tính chính xác của đáp án.</p>
+        </div>
+      </div>
+
+      <div class="ai-layout">
+        <div class="card">
+          <h3>1. Cấu hình &amp; Chọn dữ liệu</h3>
+          <div class="form-field">
+            <label for="geminiApiKey">Gemini API Key <span class="req">*</span></label>
+            <div class="input-with-btn">
+              <input type="password" id="geminiApiKey" placeholder="Dán AIza... (lưu cục bộ trên trình duyệt)" />
+              <button type="button" class="btn btn-outline btn-sm" id="btnSaveGeminiKey">Lưu Key</button>
+            </div>
+            <small class="muted">Lấy key miễn phí tại <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</small>
+          </div>
+
+          <div class="form-field">
+            <label for="geminiModel">Model Gemini</label>
+            <select id="geminiModel">
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash (Nhanh, đọc PDF tốt)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro (Phân tích chuyên sâu)</option>
+              <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="aiExamSelect">Chọn đề thi cần đánh giá <span class="req">*</span></label>
+            <select id="aiExamSelect">
+              <option value="">-- Chọn đề thi từ kho --</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="aiMatrixFile">Tải lên Ma trận đề thi (PDF, Word, Ảnh hoặc TXT) <span class="req">*</span></label>
+            <input type="file" id="aiMatrixFile" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" />
+          </div>
+
+          <div class="form-field">
+            <label for="aiExtraPrompt">Yêu cầu bổ sung cho AI (tùy chọn)</label>
+            <textarea id="aiExtraPrompt" rows="2" placeholder="Ví dụ: Kiểm tra kỹ câu tự luận số 3 và tỷ lệ câu vận dụng cao..."></textarea>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="btnRunAiReview">✨ Bắt đầu AI Đánh Giá</button>
+        </div>
+
+        <div class="card ai-result-card">
+          <div class="ai-result-header">
+            <h3>2. Kết quả phân tích từ Gemini AI</h3>
+            <button class="btn btn-outline btn-sm hidden" id="btnSaveAiReviewToSheet">💾 Lưu đánh giá vào Kho đề</button>
+          </div>
+          <div id="aiResultBody" class="ai-result-body muted">
+            Chọn đề thi, tải lên ma trận và nhấn <strong>Bắt đầu AI Đánh Giá</strong> để xem nhận xét chi tiết.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: QUẢN LÝ TÀI KHOẢN GIÁO VIÊN (BGH) -->
+    <section id="tab-users" class="tab-panel">
+      <div class="panel-header">
+        <div>
+          <h1>Quản Lý Tài Khoản Giáo Viên</h1>
+          <p class="muted">Tên đăng nhập là số CCCD, mật khẩu mặc định là <code>20262027</code>. Giáo viên tự đổi mật khẩu sau khi đăng nhập.</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-outline btn-sm" id="btnRefreshUsers">🔄 Tải lại</button>
+        </div>
+      </div>
+
+      <div class="users-layout">
+        <div class="card">
+          <h3>Thêm / Cập nhật 1 tài khoản</h3>
+          <form id="upsertUserForm">
+            <div class="form-field">
+              <label>Số CCCD / Tên đăng nhập <span class="req">*</span></label>
+              <input type="text" id="uCccd" required placeholder="VD: 066091001234" />
+            </div>
+            <div class="form-field">
+              <label>Họ và tên <span class="req">*</span></label>
+              <input type="text" id="uFullName" required placeholder="VD: Trần Thị Bình" />
+            </div>
+            <div class="form-field">
+              <label>Vai trò</label>
+              <select id="uRole">
+                <option value="GV">Giáo viên (GV)</option>
+                <option value="BGH">Ban Giám Hiệu (BGH)</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Tổ chuyên môn</label>
+              <select id="uDepartment"></select>
+            </div>
+            <div class="form-field">
+              <label>Môn giảng dạy</label>
+              <select id="uSubject"></select>
+            </div>
+            <div class="form-field checkbox-field">
+              <label class="checkbox-label">
+                <input type="checkbox" id="uResetPass" />
+                <span>Đặt lại mật khẩu về mặc định (20262027)</span>
+              </label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">💾 Lưu tài khoản</button>
+          </form>
+
+          <hr class="divider" />
+          <h3>Nhập nhanh nhiều giáo viên</h3>
+          <p class="muted small">Mỗi dòng theo định dạng: <code>CCCD, Họ tên, Tổ chuyên môn, Môn</code></p>
+          <textarea id="bulkUsersInput" rows="4" placeholder="066091000002, Lê Văn C, Tổ Toán - Tin, Toán&#10;066092000003, Phạm Thị D, Tổ Ngữ văn, Ngữ văn"></textarea>
+          <button class="btn btn-outline btn-block mt-8" id="btnBulkImport">📥 Nhập danh sách</button>
+        </div>
+
+        <div class="card">
+          <h3>Danh sách tài khoản (<span id="userCount">0</span>)</h3>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>CCCD</th>
+                  <th>Họ tên</th>
+                  <th>Vai trò</th>
+                  <th>Tổ CM</th>
+                  <th>Môn</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL ĐĂNG NHẬP -->
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('loginModal')"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Đăng nhập hệ thống</h3>
+        <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+      </div>
+      <form id="loginForm">
+        <div class="form-field">
+          <label for="loginCccd">Số CCCD (hoặc mã BGH)</label>
+          <input type="text" id="loginCccd" required placeholder="Nhập số CCCD..." />
+        </div>
+        <div class="form-field">
+          <label for="loginPass">Mật khẩu</label>
+          <input type="password" id="loginPass" required placeholder="Mặc định: 20262027" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL ĐỔI MẬT KHẨU -->
+  <div id="changePassModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('changePassModal')"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Đổi mật khẩu</h3>
+        <button class="modal-close" onclick="closeModal('changePassModal')">&times;</button>
+      </div>
+      <form id="changePassForm">
+        <div class="form-field">
+          <label>Mật khẩu hiện tại</label>
+          <input type="password" id="cpOld" required />
+        </div>
+        <div class="form-field">
+          <label>Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <input type="password" id="cpNew" minlength="6" required />
+        </div>
+        <div class="form-field">
+          <label>Xác nhận mật khẩu mới</label>
+          <input type="password" id="cpConfirm" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Cập nhật mật khẩu</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CẤU HÌNH API APPS SCRIPT -->
+  <div id="apiConfigModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('apiConfigModal')"></div>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Cấu hình kết nối Google Apps Script</h3>
+        <button class="modal-close" onclick="closeModal('apiConfigModal')">&times;</button>
+      </div>
+      <form id="apiConfigForm">
+        <div class="form-field">
+          <label for="inputApiUrl">URL Web App (Google Apps Script)</label>
+          <input type="url" id="inputApiUrl" required placeholder="https://script.google.com/macros/s/.../exec" />
+          <small class="muted">URL này được lưu vào trình duyệt (hoặc cài cố định trong file <code>config.js</code>).</small>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Lưu cấu hình</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL XEM CHI TIẾT ĐÁNH GIÁ AI -->
+  <div id="aiDetailModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeModal('aiDetailModal')"></div>
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3>Kết quả đánh giá AI đã lưu</h3>
+        <button class="modal-close" onclick="closeModal('aiDetailModal')">&times;</button>
+      </div>
+      <div id="aiDetailContent" class="ai-result-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
