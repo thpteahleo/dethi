@@ -21,7 +21,7 @@ let state = {
 // ============================================================================
 
 document.addEventListener("DOMContentLoaded", () => {
-  initTheme();
+  initPortalHeader();
   initDropdowns();
   restoreSession();
   bindEvents();
@@ -29,24 +29,33 @@ document.addEventListener("DOMContentLoaded", () => {
   loadExams();
 });
 
-function initTheme() {
-  const saved = localStorage.getItem(STORAGE_KEYS.THEME) || "dark";
-  applyTheme(saved);
-  const btn = document.getElementById("btnThemeToggle");
-  if (btn) {
-    btn.addEventListener("click", () => {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      applyTheme(next);
-      localStorage.setItem(STORAGE_KEYS.THEME, next);
-    });
+function initPortalHeader() {
+  const dateEl = document.getElementById("currentDateText");
+  if (dateEl) {
+    const now = new Date();
+    const days = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+    const d = String(now.getDate()).padStart(2, "0");
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const y = now.getFullYear();
+    dateEl.textContent = `${days[now.getDay()]}, ${d}/${m}/${y}`;
   }
-}
 
-function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
-  const btn = document.getElementById("btnThemeToggle");
-  if (btn) {
-    btn.textContent = theme === "dark" ? "☀️ Sáng" : "🌙 Tối";
+  const topInput = document.getElementById("topSearchInput");
+  const topBtn = document.getElementById("btnTopSearch");
+  const runTopSearch = () => {
+    const q = topInput ? topInput.value : "";
+    const filterInput = document.getElementById("filterSearch");
+    if (filterInput) {
+      filterInput.value = q;
+      switchTab("archive");
+      renderArchive();
+    }
+  };
+  if (topInput) {
+    topInput.addEventListener("input", runTopSearch);
+  }
+  if (topBtn) {
+    topBtn.addEventListener("click", runTopSearch);
   }
 }
 
