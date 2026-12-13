@@ -385,6 +385,7 @@ async function loadExams() {
   if (!getApiUrl()) {
     container.innerHTML = `<div class="empty-state">Chưa kết nối Google Apps Script. Hãy bấm <strong>⚙️ Kết nối</strong> ở góc trên bên phải.</div>`;
     if (recentContainer) recentContainer.innerHTML = `<div class="empty-state">Chưa kết nối dữ liệu.</div>`;
+    renderPublicDeptStats();
     return;
   }
 
@@ -396,6 +397,7 @@ async function loadExams() {
     if (heroCount) heroCount.textContent = state.exams.length;
     renderArchive();
     renderRecentExams();
+    renderPublicDeptStats();
     populateAiExamSelect();
   } catch (err) {
     container.innerHTML = `<div class="empty-state">Lỗi tải dữ liệu: ${escapeHtml(err.message)}</div>`;
@@ -410,7 +412,7 @@ function setArchiveMode(mode) {
   document.getElementById("filterSubject").value = "";
   document.getElementById("filterSearch").value = "";
 
-  document.querySelectorAll(".mode-btn").forEach(b => {
+  document.querySelectorAll(".mode-big-card").forEach(b => {
     b.classList.toggle("active", b.dataset.mode === mode);
   });
 
@@ -429,6 +431,39 @@ function renderRecentExams() {
     return;
   }
   renderExamList(recent, box);
+}
+
+function renderPublicDeptStats() {
+  const grid = document.getElementById("publicDeptStatsGrid");
+  const totalBadge = document.getElementById("publicTotalBadge");
+  if (!grid) return;
+
+  const depts = window.APP_CONFIG.DEPARTMENTS.filter(d => d !== "Ban Giám Hiệu");
+  const counts = {};
+  depts.forEach(d => { counts[d] = 0; });
+
+  state.exams.forEach(ex => {
+    const d = ex.department || "Khác";
+    counts[d] = (counts[d] || 0) + 1;
+  });
+
+  const maxCount = Math.max(1, ...Object.values(counts));
+  if (totalBadge) totalBadge.textContent = `Tổng: ${state.exams.length} đề`;
+
+  grid.innerHTML = Object.entries(counts).map(([dept, count]) => {
+    const pct = Math.round((count / maxCount) * 100);
+    return `
+      <div class="dept-stat-card">
+        <div class="dept-stat-top">
+          <span class="dept-stat-name">${escapeHtml(dept)}</span>
+          <span class="dept-stat-count">${count} đề</span>
+        </div>
+        <div class="dept-bar-bg">
+          <div class="dept-bar-fill" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
 }
 
 function renderArchive() {

@@ -169,96 +169,13 @@
 
       </aside>
 
-      <!-- CỘT PHẢI: SHOWCASE CARDS + KHO ĐỀ THI + 5 ĐỀ THI MỚI GỬI -->
+      <!-- CỘT PHẢI: 1. KHO ĐỀ THI (TRÊN CÙNG) -> 2. 5 ĐỀ MỚI -> 3. THỐNG KÊ TỔ -> 4. CÔNG CỤ -->
       <div class="portal-content">
 
-        <!-- LƯỚI THẺ CÔNG CỤ HIỆN ĐẠI -->
-        <div class="showcase-grid" id="navTabs">
-          <article class="showcase-card nav-btn active" data-tab="archive">
-            <div class="showcase-cover">
-              <img src="assets/cover-archive.svg" alt="Kho đề thi PDF" />
-              <span class="cover-tag tag-green">Khảo thí</span>
-              <span class="cover-status"><i class="dot-green"></i> Sẵn sàng</span>
-            </div>
-            <div class="showcase-body">
-              <h3>Kho Đề Thi Tham Khảo Chuẩn PDF</h3>
-              <ul class="check-list">
-                <li>Xem theo Khối lớp (10, 11, 12), Kỳ thi hoặc Môn thi</li>
-                <li>Hiển thị danh sách đề theo từng Giáo viên &amp; có đáp án</li>
-                <li>Học sinh và giáo viên xem, tải PDF tham khảo miễn phí</li>
-              </ul>
-              <div class="showcase-actions">
-                <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('archive')">Mở kho đề ↗</button>
-                <button class="btn btn-outline btn-sm flex-1" onclick="setArchiveMode('byGrade')">📁 Theo khối</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="showcase-card nav-btn" data-tab="upload">
-            <div class="showcase-cover">
-              <img src="assets/cover-upload.svg" alt="Nộp đề thi Word PDF" />
-              <span class="cover-tag tag-teal">Giáo viên</span>
-              <span class="cover-status"><i class="dot-green"></i> Sẵn sàng</span>
-            </div>
-            <div class="showcase-body">
-              <h3>Nộp Đề Thi &amp; Tự Động Chuyển PDF</h3>
-              <ul class="check-list">
-                <li>Hỗ trợ Giữa kỳ 1, Cuối kỳ 1, Giữa kỳ 2, Cuối kỳ 2, Đề HSG</li>
-                <li>Tải lên file Word (.doc, .docx) hoặc PDF kèm đáp án</li>
-                <li>Tự động đổi tên chuẩn &amp; phân loại vào Google Drive</li>
-              </ul>
-              <div class="showcase-actions">
-                <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('upload', true)">Nộp đề ngay ↗</button>
-                <button class="btn btn-outline btn-sm flex-1" onclick="focusSidebarLogin()">🔑 Đăng nhập</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="showcase-card nav-btn" data-tab="stats">
-            <div class="showcase-cover">
-              <img src="assets/cover-stats.svg" alt="Thống kê Ban Giám Hiệu" />
-              <span class="cover-tag tag-amber">Quản trị số</span>
-              <span class="cover-status"><i class="dot-green"></i> Ban Giám Hiệu</span>
-            </div>
-            <div class="showcase-body">
-              <h3>Thống Kê Tiến Độ Nộp Đề Theo Tổ / Môn</h3>
-              <ul class="check-list">
-                <li>Tổng hợp số đề đã nộp theo từng Tổ chuyên môn &amp; Môn</li>
-                <li>Cảnh báo tự động môn nào nộp đủ, thiếu so với định mức</li>
-                <li>Liệt kê danh sách giáo viên đã nộp &amp; chưa nộp đề</li>
-              </ul>
-              <div class="showcase-actions">
-                <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('stats', true, true)">Xem thống kê ↗</button>
-                <button class="btn btn-outline btn-sm flex-1" onclick="openTool('users', true, true)">⚙️ Quản trị</button>
-              </div>
-            </div>
-          </article>
-
-          <article class="showcase-card nav-btn" data-tab="ai-review">
-            <div class="showcase-cover">
-              <img src="assets/cover-ai.svg" alt="Gemini AI Đánh Giá Đề Thi" />
-              <span class="cover-tag tag-purple">Gemini AI</span>
-              <span class="cover-status"><i class="dot-green"></i> Ban Giám Hiệu</span>
-            </div>
-            <div class="showcase-body">
-              <h3>Trợ Lý AI Thẩm Định Đề Theo Ma Trận</h3>
-              <ul class="check-list">
-                <li>Đối chiếu đề thi PDF với Ma trận tải lên bằng Gemini API</li>
-                <li>Đánh giá độ bám sát ma trận, mức độ khó / dễ của đề</li>
-                <li>Phát hiện câu hỏi sai đáp án, thiếu dữ kiện, không rõ ràng</li>
-              </ul>
-              <div class="showcase-actions">
-                <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('ai-review', true, true)">Chạy AI soi đề ↗</button>
-                <button class="btn btn-outline btn-sm flex-1" onclick="openTool('ai-review', true, true)">⚙️ API Key</button>
-              </div>
-            </div>
-          </article>
-        </div>
-
-        <!-- KHÔNG GIAN LÀM VIỆC -->
+        <!-- KHÔNG GIAN LÀM VIỆC (KHO ĐỀ THI HIỂN THỊ TRÊN CÙNG) -->
         <div id="workspaceSection" class="workspace-wrap">
 
-          <!-- TAB 1: KHO ĐỀ THI (LUÔN HIỂN THỊ MẶC ĐỊNH VỚI 3 TÙY CHỌN XEM) -->
+          <!-- TAB 1: KHO ĐỀ THI (LUÔN HIỂN THỊ MẶC ĐỊNH VỚI 3 KHỐI LỚN) -->
           <section id="tab-archive" class="tab-panel active">
             <div class="portal-card">
               <div class="panel-header">
@@ -268,16 +185,28 @@
                 <button class="btn btn-outline btn-sm" id="btnRefreshExams">🔄 Làm mới</button>
               </div>
 
-              <!-- 3 Tùy chọn phân loại trực tiếp: Theo Khối lớp | Theo Kỳ thi | Theo Môn -->
-              <div class="mode-switcher">
-                <button type="button" class="mode-btn active" data-mode="byGrade" onclick="setArchiveMode('byGrade')">
-                  📁 Đề thi theo Khối lớp
+              <!-- 3 Khối lớn: Theo Khối lớp | Theo Kỳ thi | Theo Môn -->
+              <div class="mode-cards-grid">
+                <button type="button" class="mode-big-card active" data-mode="byGrade" onclick="setArchiveMode('byGrade')">
+                  <div class="mbc-icon mbc-red">📁</div>
+                  <div class="mbc-info">
+                    <strong>Đề thi theo Khối lớp</strong>
+                    <small>Khối 10, Khối 11, Khối 12</small>
+                  </div>
                 </button>
-                <button type="button" class="mode-btn" data-mode="byType" onclick="setArchiveMode('byType')">
-                  🗂️ Đề thi theo Kỳ thi
+                <button type="button" class="mode-big-card" data-mode="byType" onclick="setArchiveMode('byType')">
+                  <div class="mbc-icon mbc-amber">🗂️</div>
+                  <div class="mbc-info">
+                    <strong>Đề thi theo Kỳ thi</strong>
+                    <small>Giữa kỳ, Cuối kỳ, HSG</small>
+                  </div>
                 </button>
-                <button type="button" class="mode-btn" data-mode="bySubject" onclick="setArchiveMode('bySubject')">
-                  📘 Đề thi theo Môn
+                <button type="button" class="mode-big-card" data-mode="bySubject" onclick="setArchiveMode('bySubject')">
+                  <div class="mbc-icon mbc-blue">📘</div>
+                  <div class="mbc-info">
+                    <strong>Đề thi theo Môn</strong>
+                    <small>Toán, Lý, Hóa, Văn, Anh...</small>
+                  </div>
                 </button>
               </div>
 
@@ -617,7 +546,7 @@
 
         </div>
 
-        <!-- DANH SÁCH 5 ĐỀ THI MỚI GỬI (LUÔN HIỂN THỊ PHÍA DƯỚI) -->
+        <!-- DANH SÁCH 5 ĐỀ THI MỚI GỬI -->
         <section id="recentExamsSection" class="portal-card mt-18">
           <div class="panel-header">
             <div class="section-header">
@@ -627,6 +556,107 @@
           </div>
           <div id="recentExamsList" class="exam-list mt-8">
             <div class="empty-state">Đang tải đề thi mới nhất...</div>
+          </div>
+        </section>
+
+        <!-- THỐNG KÊ SỐ ĐỀ THI ĐÃ TẢI CỦA TỪNG TỔ CHUYÊN MÔN -->
+        <section id="publicDeptStatsSection" class="portal-card mt-18">
+          <div class="panel-header">
+            <div class="section-header">
+              <span class="section-title">Thống Kê Số Đề Thi Theo Tổ Chuyên Môn</span>
+            </div>
+            <span class="badge badge-success" id="publicTotalBadge">Tổng: 0 đề</span>
+          </div>
+          <div id="publicDeptStatsGrid" class="dept-stats-grid mt-8">
+            <div class="empty-state">Đang tổng hợp số liệu tổ chuyên môn...</div>
+          </div>
+        </section>
+
+        <!-- CÁC CÔNG CỤ HỆ THỐNG (NỘP ĐỀ, BGH, AI) -->
+        <section class="mt-18">
+          <div class="section-header mb-14">
+            <span class="section-title">Công Cụ Nộp Đề &amp; Ban Giám Hiệu</span>
+          </div>
+          <div class="showcase-grid" id="navTabs">
+            <article class="showcase-card nav-btn" data-tab="upload">
+              <div class="showcase-cover">
+                <img src="assets/cover-upload.svg" alt="Nộp đề thi Word PDF" />
+                <span class="cover-tag tag-teal">Giáo viên</span>
+                <span class="cover-status"><i class="dot-green"></i> Sẵn sàng</span>
+              </div>
+              <div class="showcase-body">
+                <h3>Nộp Đề Thi &amp; Tự Động Chuyển PDF</h3>
+                <ul class="check-list">
+                  <li>Hỗ trợ Giữa kỳ 1, Cuối kỳ 1, Giữa kỳ 2, Cuối kỳ 2, Đề HSG</li>
+                  <li>Tải lên file Word (.doc, .docx) hoặc PDF kèm đáp án</li>
+                  <li>Tự động đổi tên chuẩn &amp; phân loại vào Google Drive</li>
+                </ul>
+                <div class="showcase-actions">
+                  <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('upload', true)">Nộp đề ngay ↗</button>
+                  <button class="btn btn-outline btn-sm flex-1" onclick="focusSidebarLogin()">🔑 Đăng nhập</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card nav-btn bgh-card" data-tab="stats">
+              <div class="showcase-cover">
+                <img src="assets/cover-stats.svg" alt="Thống kê Ban Giám Hiệu" />
+                <span class="cover-tag tag-amber">Quản trị số</span>
+                <span class="cover-status"><i class="dot-green"></i> Ban Giám Hiệu</span>
+              </div>
+              <div class="showcase-body">
+                <h3>Thống Kê Tiến Độ Nộp Đề Theo Tổ / Môn</h3>
+                <ul class="check-list">
+                  <li>Tổng hợp số đề đã nộp theo từng Tổ chuyên môn &amp; Môn</li>
+                  <li>Cảnh báo tự động môn nào nộp đủ, thiếu so với định mức</li>
+                  <li>Liệt kê danh sách giáo viên đã nộp &amp; chưa nộp đề</li>
+                </ul>
+                <div class="showcase-actions">
+                  <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('stats', true, true)">Xem thống kê ↗</button>
+                  <button class="btn btn-outline btn-sm flex-1" onclick="openTool('users', true, true)">⚙️ Quản trị</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card nav-btn bgh-card" data-tab="ai-review">
+              <div class="showcase-cover">
+                <img src="assets/cover-ai.svg" alt="Gemini AI Đánh Giá Đề Thi" />
+                <span class="cover-tag tag-purple">Gemini AI</span>
+                <span class="cover-status"><i class="dot-green"></i> Ban Giám Hiệu</span>
+              </div>
+              <div class="showcase-body">
+                <h3>Trợ Lý AI Thẩm Định Đề Theo Ma Trận</h3>
+                <ul class="check-list">
+                  <li>Đối chiếu đề thi PDF với Ma trận tải lên bằng Gemini API</li>
+                  <li>Đánh giá độ bám sát ma trận, mức độ khó / dễ của đề</li>
+                  <li>Phát hiện câu hỏi sai đáp án, thiếu dữ kiện, không rõ ràng</li>
+                </ul>
+                <div class="showcase-actions">
+                  <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('ai-review', true, true)">Chạy AI soi đề ↗</button>
+                  <button class="btn btn-outline btn-sm flex-1" onclick="openTool('ai-review', true, true)">⚙️ API Key</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card nav-btn bgh-card" data-tab="users">
+              <div class="showcase-cover">
+                <img src="assets/cover-users.svg" alt="Quản lý giáo viên và công cụ" />
+                <span class="cover-tag tag-green">Hệ thống</span>
+                <span class="cover-status"><i class="dot-green"></i> Ban Giám Hiệu</span>
+              </div>
+              <div class="showcase-body">
+                <h3>Quản Lý Giáo Viên &amp; Link Công Cụ</h3>
+                <ul class="check-list">
+                  <li>Cấp tài khoản giáo viên theo số CCCD &amp; nhập hàng loạt</li>
+                  <li>Chỉnh sửa danh sách link công cụ giáo viên ở cột trái</li>
+                  <li>Đặt lại mật khẩu tài khoản khi giáo viên quên</li>
+                </ul>
+                <div class="showcase-actions">
+                  <button class="btn btn-primary-red btn-sm flex-1" onclick="openTool('users', true, true)">Mở quản trị ↗</button>
+                  <button class="btn btn-outline btn-sm flex-1" onclick="openApiConfigModal()">⚙️ Kết nối</button>
+                </div>
+              </div>
+            </article>
           </div>
         </section>
 
