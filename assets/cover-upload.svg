@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+  <rect width="400" height="180" fill="#ecfdf5"/>
+  <rect x="36" y="28" width="130" height="124" rx="12" fill="#ffffff" stroke="#a7f3d0" stroke-width="2"/>
+  <rect x="54" y="46" width="94" height="14" rx="4" fill="#2563eb"/>
+  <text x="101" y="57" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#fff">WORD (.DOCX)</text>
+  <rect x="54" y="72" width="94" height="8" rx="3" fill="#cbd5e1"/>
+  <rect x="54" y="88" width="76" height="8" rx="3" fill="#cbd5e1"/>
+  <rect x="54" y="104" width="84" height="8" rx="3" fill="#cbd5e1"/>
+  <rect x="54" y="122" width="60" height="16" rx="6" fill="#dcfce7"/>
+  <text x="84" y="133" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#15803d">✓ Đáp án</text>
+  <!-- Arrow -->
+  <path d="M180 90 H220 M212 82 L222 90 L212 98" stroke="#059669" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- PDF Output -->
+  <rect x="234" y="28" width="130" height="124" rx="12" fill="#ffffff" stroke="#fca5a5" stroke-width="2"/>
+  <rect x="252" y="46" width="94" height="14" rx="4" fill="#dc2626"/>
+  <text x="299" y="57" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#fff">PDF (DRIVE)</text>
+  <rect x="252" y="72" width="94" height="8" rx="3" fill="#e2e8f0"/>
+  <rect x="252" y="88" width="80" height="8" rx="3" fill="#e2e8f0"/>
+  <rect x="252" y="104" width="88" height="8" rx="3" fill="#e2e8f0"/>
+  <rect x="252" y="122" width="94" height="16" rx="6" fill="#fee2e2"/>
+  <text x="299" y="133" text-anchor="middle" font-family="sans-serif" font-size="8" font-weight="700" fill="#b91c1c">Chuẩn hóa tên</text>
+</svg>

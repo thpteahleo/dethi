@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 200" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#f0fdf4"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="200" rx="18" fill="url(#bg)"/>
+  <circle cx="570" cy="40" r="60" fill="#fde68a" opacity="0.55"/>
+  <circle cx="70" cy="170" r="70" fill="#bfdbfe" opacity="0.5"/>
+  <!-- Top pill -->
+  <rect x="135" y="14" width="370" height="36" rx="18" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="320" y="37" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="16" font-weight="800" fill="#1e3a8a">Thư viện đề thi &amp; Trợ lý AI</text>
+  <text x="320" y="66" text-anchor="middle" font-family="Be Vietnam Pro, sans-serif" font-size="12" font-weight="700" fill="#0369a1">Chuẩn hóa PDF • Thống kê BGH • Thẩm định Ma trận</text>
+  <!-- 4 mini feature tiles -->
+  <g transform="translate(55, 84)">
+    <rect width="120" height="92" rx="12" fill="url(#card)"/>
+    <text x="60" y="38" text-anchor="middle" font-size="26">📚</text>
+    <text x="60" y="62" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#fff">Kho Đề PDF</text>
+    <text x="60" y="78" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#dbeafe">Khối 10 - 11 - 12</text>
+  </g>
+  <g transform="translate(190, 84)">
+    <rect width="120" height="92" rx="12" fill="#059669"/>
+    <text x="60" y="38" text-anchor="middle" font-size="26">📄</text>
+    <text x="60" y="62" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#fff">Word → PDF</text>
+    <text x="60" y="78" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#d1fae5">Tự động Drive</text>
+  </g>
+  <g transform="translate(325, 84)">
+    <rect width="120" height="92" rx="12" fill="#7c3aed"/>
+    <text x="60" y="38" text-anchor="middle" font-size="26">🤖</text>
+    <text x="60" y="62" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#fff">Gemini AI</text>
+    <text x="60" y="78" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#ede9fe">Soi ma trận &amp; đáp án</text>
+  </g>
+  <g transform="translate(460, 84)">
+    <rect width="125" height="92" rx="12" fill="#d97706"/>
+    <text x="62" y="38" text-anchor="middle" font-size="26">📊</text>
+    <text x="62" y="62" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="700" fill="#fff">Thống Kê</text>
+    <text x="62" y="78" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#fef3c7">Ban Giám Hiệu</text>
+  </g>
+</svg>

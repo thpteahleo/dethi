@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180" fill="none">
+  <rect width="400" height="180" fill="#fffbeb"/>
+  <rect x="28" y="24" width="344" height="132" rx="12" fill="#0f172a"/>
+  <rect x="44" y="40" width="92" height="36" rx="6" fill="#1e293b"/>
+  <text x="54" y="56" font-family="sans-serif" font-size="9" fill="#94a3b8">ĐÃ NỘP</text>
+  <text x="54" y="70" font-family="monospace" font-size="13" font-weight="700" fill="#34d399">48 Đề</text>
+  <rect x="148" y="40" width="92" height="36" rx="6" fill="#1e293b"/>
+  <text x="158" y="56" font-family="sans-serif" font-size="9" fill="#94a3b8">ĐẠT ĐM</text>
+  <text x="158" y="70" font-family="monospace" font-size="13" font-weight="700" fill="#60a5fa">10 Môn</text>
+  <rect x="252" y="40" width="104" height="36" rx="6" fill="#1e293b"/>
+  <text x="262" y="56" font-family="sans-serif" font-size="9" fill="#94a3b8">CÒN THIẾU</text>
+  <text x="262" y="70" font-family="monospace" font-size="13" font-weight="700" fill="#f87171">3 Môn</text>
+  <!-- Bar chart -->
+  <rect x="52" y="102" width="28" height="40" rx="4" fill="#3b82f6"/>
+  <rect x="92" y="90" width="28" height="52" rx="4" fill="#10b981"/>
+  <rect x="132" y="114" width="28" height="28" rx="4" fill="#f59e0b"/>
+  <rect x="172" y="96" width="28" height="46" rx="4" fill="#10b981"/>
+  <rect x="212" y="120" width="28" height="22" rx="4" fill="#ef4444"/>
+  <rect x="252" y="88" width="28" height="54" rx="4" fill="#10b981"/>
+  <rect x="292" y="106" width="28" height="36" rx="4" fill="#3b82f6"/>
+</svg>
