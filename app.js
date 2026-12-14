@@ -380,16 +380,15 @@ function handleApiConfigSubmit(e) {
 // ============================================================================
 
 async function loadExams() {
-  const container = document.getElementById("archiveContent");
   const recentContainer = document.getElementById("recentExamsList");
   if (!getApiUrl()) {
-    container.innerHTML = `<div class="empty-state">Chưa kết nối Google Apps Script. Hãy bấm <strong>⚙️ Kết nối</strong> ở góc trên bên phải.</div>`;
-    if (recentContainer) recentContainer.innerHTML = `<div class="empty-state">Chưa kết nối dữ liệu.</div>`;
+    renderArchive();
+    if (recentContainer) recentContainer.innerHTML = `<div class="empty-state">Chưa kết nối hệ thống. Hãy bấm <strong>⚙️ Kết nối</strong> ở góc trên bên phải.</div>`;
     renderPublicDeptStats();
     return;
   }
 
-  container.innerHTML = `<div class="empty-state">⏳ Đang tải kho đề thi từ Google Sheets...</div>`;
+  if (recentContainer) recentContainer.innerHTML = `<div class="empty-state">⏳ Đang tải danh sách đề thi...</div>`;
   try {
     const res = await callApi("getExams");
     state.exams = res.exams || [];
@@ -400,7 +399,8 @@ async function loadExams() {
     renderPublicDeptStats();
     populateAiExamSelect();
   } catch (err) {
-    container.innerHTML = `<div class="empty-state">Lỗi tải dữ liệu: ${escapeHtml(err.message)}</div>`;
+    renderArchive();
+    if (recentContainer) recentContainer.innerHTML = `<div class="empty-state">Lỗi tải dữ liệu: ${escapeHtml(err.message)}</div>`;
   }
 }
 
@@ -467,17 +467,27 @@ function renderPublicDeptStats() {
 }
 
 function renderArchive() {
-  const container = document.getElementById("archiveContent");
-  const breadcrumb = document.getElementById("archiveBreadcrumb");
+  const groupsBox = document.getElementById("archiveGroupsContainer");
+  const filteredSection = document.getElementById("filteredExamSection");
+  const filteredList = document.getElementById("filteredExamList");
+  const filteredTitle = document.getElementById("filteredTitle");
 
   const fGrade = document.getElementById("filterGrade").value;
   const fType = document.getElementById("filterExamType").value;
   const fSub = document.getElementById("filterSubject").value;
   const fSearch = document.getElementById("filterSearch").value.trim().toLowerCase();
 
-  // Nếu người dùng đang lọc/tìm kiếm trực tiếp -> hiển thị danh sách kết quả ngay
   if (fGrade || fType || fSub || fSearch) {
-    breadcrumb.innerHTML = `<span class="muted">Đang lọc danh sách đề thi (${fSearch ? `từ khóa "${escapeHtml(fSearch)}"` : "theo bộ lọc"})</span>`;
+    if (groupsBox) groupsBox.classList.add("hidden");
+    if (filteredSection) filteredSection.classList.remove("hidden");
+
+    const parts = [];
+    if (fGrade) parts.push(fGrade);
+    if (fType) parts.push(fType);
+    if (fSub) parts.push("Môn " + fSub);
+    if (fSearch) parts.push(`Từ khóa "${fSearch}"`);
+    if (filteredTitle) filteredTitle.textContent = "Danh sách đề thi: " + parts.join(" • ");
+
     const filtered = state.exams.filter(ex => {
       if (fGrade && ex.grade !== fGrade) return false;
       if (fType && ex.exam_type !== fType) return false;
@@ -488,89 +498,84 @@ function renderArchive() {
       }
       return true;
     });
-    renderExamList(filtered, container);
+    if (filteredList) renderExamList(filtered, filteredList);
     return;
   }
 
-  const { grade, examType, subject } = state.navPath;
+  if (groupsBox) groupsBox.classList.remove("hidden");
+  if (filteredSection) filteredSection.classList.add("hidden");
 
-  // Chế độ 1: Đề thi theo Khối lớp
-  if (state.archiveMode === "byGrade") {
-    if (!grade) {
-      breadcrumb.innerHTML = `<button class="crumb-btn active">📁 Đề thi theo Khối lớp</button>`;
-      container.innerHTML = window.APP_CONFIG.GRADES.map(g => {
-        const count = state.exams.filter(e => e.grade === g).length;
-        return `
-          <div class="folder-card" onclick="navTo('${g}', null, null)">
-            <div class="folder-icon">📁</div>
-            <div>
-              <div class="folder-title">${escapeHtml(g)}</div>
-              <div class="folder-meta">${count} đề thi PDF</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-      return;
-    }
-    breadcrumb.innerHTML = `
-      <button class="crumb-btn" onclick="navTo(null, null, null)">📁 Tất cả Khối</button>
-      <span>›</span>
-      <button class="crumb-btn active">${escapeHtml(grade)}</button>
-    `;
-    renderExamList(state.exams.filter(e => e.grade === grade), container);
-    return;
-  }
-
-  // Chế độ 2: Đề thi theo Kỳ thi
-  if (state.archiveMode === "byType") {
-    if (!examType) {
-      breadcrumb.innerHTML = `<button class="crumb-btn active">🗂️ Đề thi theo Kỳ thi</button>`;
-      container.innerHTML = window.APP_CONFIG.EXAM_TYPES.map(t => {
-        const count = state.exams.filter(e => e.exam_type === t).length;
-        return `
-          <div class="folder-card" onclick="navTo(null, '${t}', null)">
-            <div class="folder-icon">🗂️</div>
-            <div>
-              <div class="folder-title">${escapeHtml(t)}</div>
-              <div class="folder-meta">${count} đề thi PDF</div>
-            </div>
-          </div>
-        `;
-      }).join("");
-      return;
-    }
-    breadcrumb.innerHTML = `
-      <button class="crumb-btn" onclick="navTo(null, null, null)">🗂️ Tất cả Kỳ thi</button>
-      <span>›</span>
-      <button class="crumb-btn active">${escapeHtml(examType)}</button>
-    `;
-    renderExamList(state.exams.filter(e => e.exam_type === examType), container);
-    return;
-  }
-
-  // Chế độ 3: Đề thi theo Môn
-  if (!subject) {
-    breadcrumb.innerHTML = `<button class="crumb-btn active">📘 Đề thi theo Môn</button>`;
-    container.innerHTML = window.APP_CONFIG.SUBJECTS.map(s => {
-      const count = state.exams.filter(e => e.subject === s).length;
+  const gradeGrid = document.getElementById("groupByGradeGrid");
+  if (gradeGrid) {
+    gradeGrid.innerHTML = window.APP_CONFIG.GRADES.map(g => {
+      const count = state.exams.filter(e => e.grade === g).length;
       return `
-        <div class="folder-card" onclick="navTo(null, null, '${s}')">
-          <div class="folder-icon">📘</div>
+        <button type="button" class="group-big-tile" onclick="selectArchiveGroup('filterGrade', '${escapeHtml(g)}')">
+          <div class="gbt-icon">📁</div>
           <div>
-            <div class="folder-title">${escapeHtml(s)}</div>
-            <div class="folder-meta">${count} đề thi PDF</div>
+            <div class="gbt-title">${escapeHtml(g)}</div>
+            <div class="gbt-count">${count} đề thi PDF</div>
           </div>
-        </div>
+        </button>
       `;
     }).join("");
-    return;
   }
-  breadcrumb.innerHTML = `
-    <button class="crumb-btn" onclick="navTo(null, null, null)">📘 Tất cả Môn</button>
-    <span>›</span>
-    <button class="crumb-btn active">${escapeHtml(subject)}</button>
-  `;
-  renderExamList(state.exams.filter(e => e.subject === subject), container);
+
+  const typeGrid = document.getElementById("groupByTypeGrid");
+  if (typeGrid) {
+    typeGrid.innerHTML = window.APP_CONFIG.EXAM_TYPES.map(t => {
+      const count = state.exams.filter(e => e.exam_type === t).length;
+      return `
+        <button type="button" class="group-big-tile" onclick="selectArchiveGroup('filterExamType', '${escapeHtml(t)}')">
+          <div class="gbt-icon">🗂️</div>
+          <div>
+            <div class="gbt-title">${escapeHtml(t)}</div>
+            <div class="gbt-count">${count} đề thi PDF</div>
+          </div>
+        </button>
+      `;
+    }).join("");
+  }
+
+  const subGrid = document.getElementById("groupBySubjectGrid");
+  if (subGrid) {
+    subGrid.innerHTML = window.APP_CONFIG.SUBJECTS.map(s => {
+      const count = state.exams.filter(e => e.subject === s).length;
+      return `
+        <button type="button" class="group-big-tile" onclick="selectArchiveGroup('filterSubject', '${escapeHtml(s)}')">
+          <div class="gbt-icon">📘</div>
+          <div>
+            <div class="gbt-title">${escapeHtml(s)}</div>
+            <div class="gbt-count">${count} đề thi PDF</div>
+          </div>
+        </button>
+      `;
+    }).join("");
+  }
+}
+
+function selectArchiveGroup(filterId, value) {
+  document.getElementById("filterGrade").value = "";
+  document.getElementById("filterExamType").value = "";
+  document.getElementById("filterSubject").value = "";
+  document.getElementById("filterSearch").value = "";
+  const el = document.getElementById(filterId);
+  if (el) el.value = value;
+  renderArchive();
+  const sec = document.getElementById("filteredExamSection");
+  if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function goHome() {
+  document.getElementById("filterGrade").value = "";
+  document.getElementById("filterExamType").value = "";
+  document.getElementById("filterSubject").value = "";
+  document.getElementById("filterSearch").value = "";
+  const topSearch = document.getElementById("topSearchInput");
+  if (topSearch) topSearch.value = "";
+  switchTab("archive");
+  renderArchive();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function navTo(grade, examType, subject) {
@@ -593,24 +598,49 @@ function renderBreadcrumb(el) {
   el.innerHTML = html;
 }
 
+function cccdMatches(a, b) {
+  const sa = String(a || "").trim().toUpperCase();
+  const sb = String(b || "").trim().toUpperCase();
+  if (!sa || !sb) return false;
+  if (sa === sb) return true;
+  if (/^\d+$/.test(sa) && /^\d+$/.test(sb)) {
+    return sa.padStart(12, "0") === sb.padStart(12, "0");
+  }
+  return false;
+}
+
+function evaluateExamWithAi(examId) {
+  if (!state.user || state.user.role !== "BGH") {
+    showToast("Tính năng này chỉ dành cho Ban Giám Hiệu.", "error");
+    return;
+  }
+  openTool("ai-review", true, true);
+  const sel = document.getElementById("aiExamSelect");
+  if (sel) sel.value = examId;
+}
+
 function renderExamList(list, container) {
   if (!list.length) {
     container.innerHTML = `<div class="empty-state">Chưa có đề thi nào trong mục này.</div>`;
     return;
   }
 
-  const currentCccd = state.user ? String(state.user.cccd).toUpperCase() : "";
+  const currentCccd = state.user ? String(state.user.cccd) : "";
   const isBgh = state.user && state.user.role === "BGH";
 
   container.innerHTML = `<div class="exam-list">` + list.map(ex => {
-    const canDelete = isBgh || (currentCccd && String(ex.teacher_cccd).toUpperCase() === currentCccd);
+    const canDelete = isBgh || (currentCccd && cccdMatches(ex.teacher_cccd, currentCccd));
     const dateStr = ex.created_at ? new Date(ex.created_at).toLocaleString("vi-VN") : "";
     const hasAnswerBadge = ex.has_answer === "Có đáp án"
       ? `<span class="badge badge-success">✅ Có đáp án</span>`
       : `<span class="badge badge-warn">Chưa xác nhận đáp án</span>`;
 
-    const aiBtn = ex.ai_review
-      ? `<button class="btn btn-outline btn-sm" onclick="viewSavedAiReview('${ex.id}')">🤖 Xem nhận xét AI</button>`
+    const aiSavedBtn = ex.ai_review
+      ? `<button class="btn btn-outline btn-sm" onclick="viewSavedAiReview('${ex.id}')">📋 Nhận xét AI</button>`
+      : "";
+
+    const aiRunBtn = isBgh
+      ? `<button class="btn btn-outline btn-sm" onclick="evaluateExamWithAi('${ex.id}')">🤖 AI Đánh giá</button>`
       : "";
 
     const delBtn = canDelete
@@ -624,13 +654,14 @@ function renderExamList(list, container) {
           <div class="exam-meta">
             <span>📄 <strong>${escapeHtml(ex.pdf_filename)}</strong></span>
             ${hasAnswerBadge}
-            <span>🕒 ${dateStr}</span>
+            <span>🕒 Ngày tải: ${dateStr}</span>
           </div>
         </div>
         <div class="exam-actions">
           <a class="btn btn-outline btn-sm" href="${ex.view_url}" target="_blank" rel="noopener">👁️ Xem PDF</a>
           <a class="btn btn-primary btn-sm" href="${ex.download_url}" target="_blank" rel="noopener">⬇️ Tải PDF</a>
-          ${aiBtn}
+          ${aiRunBtn}
+          ${aiSavedBtn}
           ${delBtn}
         </div>
       </div>
@@ -639,7 +670,7 @@ function renderExamList(list, container) {
 }
 
 async function deleteExam(examId) {
-  if (!confirm("Bạn có chắc muốn xóa đề thi này khỏi kho và Google Drive?")) return;
+  if (!confirm("Bạn có chắc muốn xóa đề thi này khỏi hệ thống?")) return;
   try {
     await callApi("deleteExam", { examId, actorCccd: state.user.cccd });
     showToast("Đã xóa đề thi.", "success");
@@ -669,7 +700,7 @@ function updateUploadPreview() {
   const g = document.getElementById("upGrade").value;
   const t = document.getElementById("upExamType").value;
   const s = document.getElementById("upSubject").value;
-  preview.textContent = `Sẽ lưu vào thư mục Drive: ${g} / ${t} / ${s} (tự động chuyển sang PDF)`;
+  preview.textContent = `Phân loại lưu trữ: ${g} / ${t} / ${s} (tự động chuyển sang PDF)`;
 }
 
 async function handleUploadExamSubmit(e) {
@@ -1102,8 +1133,7 @@ function escapeHtml(str) {
 
 const DEFAULT_TEACHER_LINKS = [
   { id: "DEF_1", title: "Cổng Công Cụ Hoàng Tuyên", url: "https://hoangtuyen47.github.io/", icon: "🧰", description: "Kho học liệu & công cụ giảng dạy" },
-  { id: "DEF_2", title: "Google Drive Kho Đề", url: "https://drive.google.com/", icon: "📁", description: "Thư mục lưu trữ đề thi PDF" },
-  { id: "DEF_3", title: "Google AI Studio", url: "https://aistudio.google.com/", icon: "🤖", description: "Lấy Gemini API Key miễn phí" }
+  { id: "DEF_2", title: "Google AI Studio", url: "https://aistudio.google.com/", icon: "🤖", description: "Lấy Gemini API Key miễn phí" }
 ];
 
 async function loadTeacherLinks() {
